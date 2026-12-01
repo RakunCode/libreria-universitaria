@@ -1,0 +1,154 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+---
+
+<MainLayout
+  title="Registro de Lector - Biblioteca Universidad de Las Tunas"
+  activeNav="auth"
+>
+  <section class="py-12 sm:py-16 lg:py-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <!-- Columna Editorial Izquierda -->
+        <div class="lg:col-span-5 space-y-6 lg:pt-2 min-w-0">
+          <div class="border-l-4 border-[#fa6400] pl-4">
+            <p class="font-fort text-xs uppercase tracking-wider text-[#fa6400] font-bold">
+              Inscripción de Usuarios
+            </p>
+            <h1 class="font-fort text-3xl sm:text-4xl font-black text-[#000000] tracking-tight mt-1.5 leading-tight">
+              Alta de Lector Universitario
+            </h1>
+          </div>
+
+          <p class="font-shift text-xl text-[#333333] leading-snug">
+            Forma parte de la red de lectura e investigación de la Universidad de Las Tunas.
+          </p>
+
+          <p class="font-fort-book text-sm text-[#808080] leading-relaxed">
+            Crea tu cuenta personal indicando únicamente tu nombre completo, correo electrónico y contraseña. No se requiere número de cédula ni código de matrícula.
+          </p>
+
+          <div class="bg-[#f6f6f6] border border-[#e5e5e5] rounded-md p-5 space-y-2 text-xs font-fort-book text-[#333333]">
+            <p class="font-fort text-xs text-[#000000] font-bold uppercase tracking-tight">Derechos de Cuenta</p>
+            <p>- Solicitud de hasta 3 libros en préstamo simultáneo.</p>
+            <p>- Seguimiento de disponibilidad en Lista de Deseos.</p>
+            <p>- Edición libre de tus datos desde la sección Mi Perfil.</p>
+          </div>
+        </div>
+
+        <!-- Formulario de Registro (Sin Cédula ni Matrícula) -->
+        <div class="lg:col-span-7 archival-panel p-6 sm:p-9 min-w-0">
+          <div class="border-b border-[#e5e5e5] pb-4 mb-6 flex items-center justify-between gap-2">
+            <h2 class="font-fort text-2xl font-black text-[#000000] tracking-tight">
+              Formulario de Registro
+            </h2>
+            <span class="font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 rounded bg-[#f6f6f6] text-[#808080] shrink-0">
+              EXPEDIENTE NUEVO
+            </span>
+          </div>
+
+          <form id="register-form" class="space-y-5">
+            <div class="space-y-1.5">
+              <label for="name" class="block font-fort text-xs uppercase tracking-tight text-[#000000] font-bold">
+                Nombre y Apellidos
+              </label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                required
+                minlength="2"
+                maxlength="100"
+                placeholder="Ingresa tu nombre completo"
+                class="w-full prh-input px-3.5 py-3 text-sm text-[#333333] placeholder-[#808080]"
+              />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="email" class="block font-fort text-xs uppercase tracking-tight text-[#000000] font-bold">
+                Correo Electrónico
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                placeholder="correo@ejemplo.cu"
+                class="w-full prh-input px-3.5 py-3 text-sm text-[#333333] placeholder-[#808080]"
+              />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="password" class="block font-fort text-xs uppercase tracking-tight text-[#000000] font-bold">
+                Contraseña (mínimo 6 caracteres)
+              </label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                minlength="6"
+                placeholder="Define tu contraseña de acceso"
+                class="w-full prh-input px-3.5 py-3 text-sm text-[#333333] placeholder-[#808080]"
+              />
+            </div>
+
+            <button
+              id="btn-register-submit"
+              type="submit"
+              class="w-full py-3.5 px-6 btn-editorial-primary font-fort text-xs uppercase tracking-tight font-bold cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>Completar Inscripción</span>
+            </button>
+          </form>
+
+          <div class="mt-6 pt-5 border-t border-[#e5e5e5] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#808080]">
+            <span>¿Ya estás registrado en la biblioteca?</span>
+            <a href="/login" class="font-fort uppercase tracking-tight font-bold text-[#000000] hover:text-[#fa6400] hover:underline">
+              Iniciar sesión
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { AuthAPI, showToast } from '../lib/api';
+
+    const form = document.getElementById('register-form') as HTMLFormElement | null;
+    const submitBtn = document.getElementById('btn-register-submit') as HTMLButtonElement | null;
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!submitBtn) return;
+
+      const name = (document.getElementById('name') as HTMLInputElement).value.trim();
+      const email = (document.getElementById('email') as HTMLInputElement).value.trim();
+      const password = (document.getElementById('password') as HTMLInputElement).value;
+
+      const originalHtml = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span>Procesando alta...</span>`;
+
+      try {
+        const { user } = await AuthAPI.register({
+          name,
+          email,
+          password,
+        });
+        showToast({
+          type: 'success',
+          title: 'Registro completado',
+          message: `Bienvenido(a), ${user.name}. Tu cuenta está activa.`,
+        });
+        setTimeout(() => {
+          window.location.href = '/';
+        }, 650);
+      } catch {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHtml;
+      }
+    });
+  </script>
+</MainLayout>

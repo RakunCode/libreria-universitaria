@@ -1,0 +1,448 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+---
+
+<MainLayout
+  title="Expediente de Préstamos - Biblioteca Universidad de Las Tunas"
+  activeNav="prestamos"
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10">
+    <!-- Encabezado y Medidor de Cupo -->
+    <div class="archival-panel p-6 sm:p-9">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-2.5 border-l-4 border-[#fa6400] pl-4 min-w-0">
+          <p class="font-fort text-xs uppercase tracking-wider text-[#fa6400] font-bold">
+            Registro Personal de Circulación
+          </p>
+          <h1 class="font-fort text-3xl sm:text-4xl font-black tracking-tight text-[#000000]">
+            Mis Préstamos y Renovaciones
+          </h1>
+          <p class="font-fort-book text-sm text-[#333333] leading-relaxed max-w-2xl">
+            Supervisa tus solicitudes pendientes de entrega, plazos de devolución vigentes y solicita hasta <strong>1 prórroga en línea</strong> por cada préstamo activo antes de su vencimiento.
+          </p>
+        </div>
+
+        <!-- Medidor de Cupo de 3 Préstamos Simultáneos -->
+        <div class="lg:col-span-5 bg-[#f6f6f6] border border-[#e5e5e5] rounded-md p-5 sm:p-6 space-y-3 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-fort text-xs font-bold uppercase tracking-tight text-[#000000]">
+              Cupo Simultáneo
+            </span>
+            <span
+              id="quota-badge"
+              class="px-3 py-1 rounded font-fort text-[11px] uppercase font-bold bg-[#000000] text-[#ffffff]"
+            >
+              0 de 3 ocupados
+            </span>
+          </div>
+          <div class="w-full h-2.5 bg-[#ffffff] rounded-full overflow-hidden border border-[#e5e5e5]">
+            <div
+              id="quota-progress-bar"
+              class="h-full bg-[#fa6400] transition-all duration-500"
+              style="width: 0%"
+            ></div>
+          </div>
+          <p id="quota-helper-text" class="font-fort-book text-xs text-[#808080]">
+            - Máximo 3 obras simultáneas (solicitadas, activas o en mora) y 1 ejemplar por título.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerta de Restricción por Mora -->
+    <div
+      id="sanction-alert-card"
+      class="hidden bg-[#000000] text-[#ffffff] border-l-4 border-[#fa6400] rounded-md shadow-[0_3px_6px_rgba(0,0,0,0.16)] p-6 sm:p-7"
+    >
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="space-y-2 min-w-0">
+          <span class="inline-block font-fort text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#fa6400] text-[#ffffff]">
+            SUSPENSIÓN AUTOMÁTICA POR RETRASO
+          </span>
+          <h2 class="font-fort text-2xl font-black text-[#ffffff] tracking-tight">
+            Cuenta temporalmente suspendida para nuevos préstamos
+          </h2>
+          <p id="sanction-detail-text" class="font-fort-book text-sm text-[#f6f6f6] leading-relaxed">
+            Registras al menos 1 ejemplar con plazo vencido. No es posible solicitar nuevas obras ni renovar préstamos vigentes hasta formalizar su devolución en sala.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros por Estado -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#f6f6f6] border border-[#e5e5e5] rounded-md shadow-[0_3px_6px_rgba(0,0,0,0.16)] p-4 sm:p-5">
+      <div class="flex flex-wrap items-center gap-2" id="loan-status-tabs">
+        <button
+          type="button"
+          data-status="all"
+          class="loan-tab-btn px-4 py-2 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer bg-[#fa6400] text-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)]"
+        >
+          Todos (<span id="count-all">0</span>)
+        </button>
+        <button
+          type="button"
+          data-status="active"
+          class="loan-tab-btn px-4 py-2 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer text-[#333333] bg-[#ffffff] border border-[#e5e5e5]"
+        >
+          Activos (<span id="count-active">0</span>)
+        </button>
+        <button
+          type="button"
+          data-status="overdue"
+          class="loan-tab-btn px-4 py-2 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer text-[#fa6400] bg-[#ffffff] border border-[#e5e5e5]"
+        >
+          En Mora (<span id="count-overdue">0</span>)
+        </button>
+        <button
+          type="button"
+          data-status="requested"
+          class="loan-tab-btn px-4 py-2 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer text-[#333333] bg-[#ffffff] border border-[#e5e5e5]"
+        >
+          Solicitados (<span id="count-requested">0</span>)
+        </button>
+        <button
+          type="button"
+          data-status="returned"
+          class="loan-tab-btn px-4 py-2 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer text-[#333333] bg-[#ffffff] border border-[#e5e5e5]"
+        >
+          Devueltos (<span id="count-returned">0</span>)
+        </button>
+      </div>
+
+      <a
+        href="/"
+        class="px-5 py-2.5 btn-editorial-accent font-fort text-xs uppercase tracking-tight font-bold text-center shrink-0"
+      >
+        + Solicitar Ejemplar
+      </a>
+    </div>
+
+    <!-- Skeleton -->
+    <div id="loans-skeleton" class="space-y-4">
+      {Array.from({ length: 3 }).map(() => (
+        <div class="archival-card p-5 h-36 skeleton-shimmer"></div>
+      ))}
+    </div>
+
+    <!-- Lista de Préstamos -->
+    <div id="loans-list" class="hidden space-y-4"></div>
+
+    <!-- Estado Vacío -->
+    <div
+      id="loans-empty"
+      class="hidden archival-panel p-10 sm:p-14 text-center max-w-lg mx-auto"
+    >
+      <p class="font-fort text-xs font-bold uppercase tracking-wider text-[#fa6400] mb-1">Sin registros</p>
+      <h3 class="font-fort text-2xl font-black text-[#000000] tracking-tight">No figuran préstamos en este apartado</h3>
+      <p class="font-fort-book text-sm text-[#808080] mt-2">
+        Consulta el catálogo general para solicitar ejemplares disponibles.
+      </p>
+      <a
+        href="/"
+        class="mt-6 inline-block px-6 py-3 btn-editorial-primary font-fort text-xs uppercase tracking-tight font-bold"
+      >
+        Explorar Catálogo
+      </a>
+    </div>
+  </div>
+
+  <script>
+    import {
+      LoansAPI,
+      AuthAPI,
+      getStoredUser,
+      escapeHtml,
+      formatDate,
+      showToast,
+      type LoanDTO,
+    } from '../lib/api';
+
+    let allLoans: LoanDTO[] = [];
+    let currentFilter = 'all';
+    let userIsSanctioned = false;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('status')) {
+      currentFilter = urlParams.get('status') || 'all';
+    }
+
+    function updateTabButtonsUI() {
+      document.querySelectorAll('.loan-tab-btn').forEach((btn) => {
+        const st = (btn as HTMLElement).dataset.status || 'all';
+        if (st === currentFilter) {
+          btn.className =
+            'loan-tab-btn px-4 py-2 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer bg-[#fa6400] text-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)]';
+        } else {
+          btn.className =
+            'loan-tab-btn px-4 py-2 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer text-[#333333] bg-[#ffffff] hover:bg-[#000000] hover:text-[#ffffff] border border-[#e5e5e5]';
+        }
+      });
+    }
+
+    function renderLoanCard(loan: LoanDTO) {
+      const book = loan.book;
+      const statusBadgeMap: Record<string, string> = {
+        requested: 'bg-[#f6f6f6] text-[#000000] border-[#cccccc]',
+        active: 'bg-[#000000] text-[#ffffff] border-[#000000]',
+        overdue: 'bg-[#fa6400] text-[#ffffff] border-[#fa6400]',
+        returned: 'bg-[#f6f6f6] text-[#808080] border-[#e5e5e5]',
+        cancelled: 'bg-[#f6f6f6] text-[#808080] border-[#e5e5e5]',
+      };
+
+      const statusLabelMap: Record<string, string> = {
+        requested: 'SOLICITADO - PENDIENTE DE ENTREGA EN SALA',
+        active: 'ACTIVO - ENTREGADO AL LECTOR',
+        overdue: 'ATRASADO - EN MORA',
+        returned: 'DEVUELTO EN BIBLIOTECA',
+        cancelled: 'SOLICITUD CANCELADA',
+      };
+
+      const badgeStyle = statusBadgeMap[loan.status] || statusBadgeMap.returned;
+      const labelText = statusLabelMap[loan.status] || loan.statusLabel || loan.status;
+
+      let renewSectionHtml = '';
+      if (loan.status === 'active' || loan.status === 'overdue') {
+        const alreadyRenewed = loan.renewalCount >= (loan.maxRenewals || 1);
+        const isOverdue = loan.status === 'overdue';
+
+        if (loan.canRenew && !userIsSanctioned && !alreadyRenewed && !isOverdue) {
+          renewSectionHtml = `
+            <button
+              type="button"
+              data-renew-id="${escapeHtml(loan.id)}"
+              class="btn-renew-loan px-5 py-2.5 btn-editorial-primary font-fort text-xs uppercase tracking-tight font-bold cursor-pointer"
+            >
+              <span>Prorrogar (+${loan.loanPeriodDays || 14} días)</span>
+            </button>
+          `;
+        } else {
+          let disabledReason = 'No elegible para prórroga';
+          if (userIsSanctioned) {
+            disabledReason = 'Prórroga suspendida por mora';
+          } else if (isOverdue) {
+            disabledReason = 'Plazo vencido - no renovable';
+          } else if (alreadyRenewed) {
+            disabledReason = 'Prórroga utilizada (1/1)';
+          }
+          renewSectionHtml = `
+            <span
+              title="${escapeHtml(disabledReason)}"
+              class="px-4 py-2 rounded-full bg-[#f6f6f6] text-[#808080] border border-[#e5e5e5] font-fort text-[11px] font-bold uppercase"
+            >
+              ${escapeHtml(disabledReason)}
+            </span>
+          `;
+        }
+      } else if (loan.status === 'requested') {
+        renewSectionHtml = `
+          <button
+            type="button"
+            data-cancel-id="${escapeHtml(loan.id)}"
+            class="btn-cancel-loan px-5 py-2.5 rounded-full bg-[#f6f6f6] hover:bg-[#fa6400] text-[#333333] hover:text-[#ffffff] border border-[#cccccc] hover:border-[#fa6400] font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer"
+          >
+            Cancelar Solicitud
+          </button>
+        `;
+      }
+
+      let timeBanner = '';
+      if (loan.status === 'active' && loan.daysRemainingOrOverdue !== null) {
+        timeBanner = `<span class="inline-block font-fort text-[11px] font-bold text-[#000000] bg-[#f6f6f6] px-3 py-1 rounded border border-[#e5e5e5]">- Restan ${loan.daysRemainingOrOverdue} día(s) de plazo</span>`;
+      } else if (loan.status === 'overdue') {
+        const daysLate = Math.abs(loan.daysRemainingOrOverdue || 1);
+        timeBanner = `<span class="inline-block font-fort text-[11px] font-bold text-[#ffffff] bg-[#fa6400] px-3 py-1 rounded">- Vencido hace ${daysLate} día(s) - Devolver en mostrador para levantar sanción</span>`;
+      }
+
+      return `
+        <article class="archival-card archival-card-interactive ${
+          loan.status === 'overdue' ? 'border-2 border-[#fa6400]' : ''
+        } p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 min-w-0">
+          <div class="flex items-start gap-4 flex-1 min-w-0 w-full">
+            <a href="/libro?id=${encodeURIComponent(loan.bookId)}" class="w-20 h-28 rounded overflow-hidden bg-[#000000] shrink-0 shadow-[0_3px_6px_rgba(0,0,0,0.16)]">
+              <img
+                src="${escapeHtml(book?.coverImage || '')}"
+                alt="${escapeHtml(book?.title || 'Libro')}"
+                class="w-full h-full object-cover"
+              />
+            </a>
+            <div class="space-y-1.5 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2 font-fort text-[10px]">
+                <span class="px-2.5 py-0.5 rounded font-bold border ${badgeStyle}">
+                  ${escapeHtml(labelText)}
+                </span>
+                <span class="text-[#808080] bg-[#f6f6f6] px-2.5 py-0.5 rounded border border-[#e5e5e5] font-mono">
+                  PRÓRROGAS: ${loan.renewalCount}/${loan.maxRenewals || 1}
+                </span>
+              </div>
+
+              <a href="/libro?id=${encodeURIComponent(loan.bookId)}" class="block hover:text-[#fa6400] transition duration-200 ease">
+                <h3 class="font-shift text-xl font-bold text-[#000000] hover:text-[#fa6400] truncate transition duration-200 ease">
+                  ${escapeHtml(book?.title || 'Obra bibliográfica')}
+                </h3>
+              </a>
+              <p class="font-fort-book text-xs text-[#808080] break-words">
+                ${escapeHtml(book?.author || '')} - <span class="font-mono">ISBN ${escapeHtml(book?.isbn || '')}</span>
+              </p>
+
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-[#808080] pt-1">
+                <span>SOLICITADO: ${formatDate(loan.requestedAt)}</span>
+                ${loan.deliveredAt ? `<span>- ENTREGADO: ${formatDate(loan.deliveredAt)}</span>` : ''}
+                ${loan.dueDate ? `<span>- VENCIMIENTO: <strong class="text-[#000000]">${formatDate(loan.dueDate)}</strong></span>` : ''}
+                ${loan.returnedAt ? `<span>- DEVUELTO: ${formatDate(loan.returnedAt)}</span>` : ''}
+              </div>
+
+              ${timeBanner ? `<div class="pt-1.5">${timeBanner}</div>` : ''}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0 w-full md:w-auto justify-end border-t md:border-t-0 pt-3.5 md:pt-0 border-[#e5e5e5]">
+            ${renewSectionHtml}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderFilteredLoans() {
+      const listEl = document.getElementById('loans-list');
+      const emptyEl = document.getElementById('loans-empty');
+      if (!listEl || !emptyEl) return;
+
+      const filtered =
+        currentFilter === 'all'
+          ? allLoans
+          : allLoans.filter((l) => l.status === currentFilter);
+
+      if (filtered.length === 0) {
+        listEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.classList.remove('hidden');
+      listEl.innerHTML = filtered.map((loan) => renderLoanCard(loan)).join('');
+
+      listEl.querySelectorAll('.btn-renew-loan').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const button = btn as HTMLButtonElement;
+          const loanId = button.dataset.renewId;
+          if (!loanId) return;
+
+          button.disabled = true;
+          button.innerHTML = 'Procesando...';
+          try {
+            const res = await LoansAPI.renewLoan(loanId);
+            showToast({
+              type: 'success',
+              title: 'Préstamo prorrogado',
+              message: res.message,
+            });
+            await loadLoansPage();
+          } catch {
+            await loadLoansPage();
+          }
+        });
+      });
+
+      listEl.querySelectorAll('.btn-cancel-loan').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const button = btn as HTMLButtonElement;
+          const loanId = button.dataset.cancelId;
+          if (!loanId) return;
+
+          button.disabled = true;
+          try {
+            const res = await LoansAPI.cancelLoan(loanId);
+            showToast({
+              type: 'info',
+              title: 'Solicitud cancelada',
+              message: res.message,
+            });
+            await AuthAPI.fetchMe(true);
+            await loadLoansPage();
+          } catch {
+            button.disabled = false;
+          }
+        });
+      });
+    }
+
+    async function loadLoansPage() {
+      const user = getStoredUser();
+      if (!user) {
+        window.location.href = '/login';
+        return;
+      }
+      if (user.role === 'admin') {
+        window.location.replace('/admin');
+        return;
+      }
+
+      try {
+        const { loans, summary } = await LoansAPI.getMyLoans();
+        allLoans = loans;
+        userIsSanctioned = Boolean(summary.isSanctioned);
+
+        document.getElementById('loans-skeleton')?.classList.add('hidden');
+
+        const openLoansCount =
+          (summary.activeCount || 0) +
+          (summary.requestedCount || 0) +
+          (summary.overdueCount || 0);
+
+        const quotaBadge = document.getElementById('quota-badge');
+        const quotaBar = document.getElementById('quota-progress-bar');
+        if (quotaBadge) {
+          quotaBadge.textContent = `${openLoansCount} de 3 ocupados`;
+          quotaBadge.className =
+            openLoansCount >= 3
+              ? 'px-3 py-1 rounded font-fort text-[11px] uppercase font-bold bg-[#fa6400] text-[#ffffff]'
+              : 'px-3 py-1 rounded font-fort text-[11px] uppercase font-bold bg-[#000000] text-[#ffffff]';
+        }
+        if (quotaBar) {
+          const pct = Math.min(100, Math.round((openLoansCount / 3) * 100));
+          quotaBar.style.width = `${pct}%`;
+          quotaBar.className = `h-full transition-all duration-500 ${
+            openLoansCount >= 3 ? 'bg-[#fa6400]' : 'bg-[#000000]'
+          }`;
+        }
+
+        const sanctionCard = document.getElementById('sanction-alert-card');
+        const sanctionDetail = document.getElementById('sanction-detail-text');
+        if (userIsSanctioned) {
+          sanctionCard?.classList.remove('hidden');
+          if (sanctionDetail && summary.sanctionReason) {
+            sanctionDetail.textContent = summary.sanctionReason;
+          }
+        } else {
+          sanctionCard?.classList.add('hidden');
+        }
+
+        const setCount = (id: string, val: number) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = String(val);
+        };
+        setCount('count-all', loans.length);
+        setCount('count-active', loans.filter((l) => l.status === 'active').length);
+        setCount('count-overdue', loans.filter((l) => l.status === 'overdue').length);
+        setCount('count-requested', loans.filter((l) => l.status === 'requested').length);
+        setCount('count-returned', loans.filter((l) => l.status === 'returned').length);
+
+        updateTabButtonsUI();
+        renderFilteredLoans();
+      } catch {
+        document.getElementById('loans-skeleton')?.classList.add('hidden');
+      }
+    }
+
+    document.querySelectorAll('.loan-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentFilter = (btn as HTMLElement).dataset.status || 'all';
+        updateTabButtonsUI();
+        renderFilteredLoans();
+      });
+    });
+
+    loadLoansPage();
+  </script>
+</MainLayout>

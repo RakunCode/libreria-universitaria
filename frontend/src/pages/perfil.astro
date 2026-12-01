@@ -1,0 +1,321 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+---
+
+<MainLayout
+  title="Ficha de Lector y Perfil - Biblioteca Universidad de Las Tunas"
+  activeNav="perfil"
+>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10">
+    <!-- Encabezado Editorial -->
+    <div class="border-b-2 border-[#000000] pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <p class="font-fort text-xs uppercase tracking-wider text-[#fa6400] font-bold">
+          Expediente Personal de Usuario
+        </p>
+        <h1 class="font-fort text-3xl sm:text-4xl font-black text-[#000000] tracking-tight mt-1">
+          Mi Perfil y Datos de Cuenta
+        </h1>
+      </div>
+      <p class="font-fort-book text-sm text-[#808080]">
+        Consulta tu situación de circulación y actualiza tu información personal.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <!-- Columna Izquierda: Ficha Institucional de Lector -->
+      <aside class="lg:col-span-5 archival-panel p-6 sm:p-8 space-y-6 min-w-0">
+        <div class="flex items-start justify-between border-b border-[#e5e5e5] pb-5">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div
+              id="profile-avatar"
+              class="w-12 h-12 rounded-full bg-[#000000] text-[#ffffff] font-fort font-black text-2xl flex items-center justify-center shrink-0 shadow-[0_3px_6px_rgba(0,0,0,0.16)]"
+            >
+              -
+            </div>
+            <div class="min-w-0">
+              <span
+                id="profile-role-badge"
+                class="inline-block font-fort text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#fa6400] text-[#ffffff]"
+              >
+                Estudiante
+              </span>
+              <h2 id="profile-display-name" class="font-shift text-xl font-bold text-[#000000] mt-1 truncate">
+                Cargando perfil...
+              </h2>
+            </div>
+          </div>
+        </div>
+
+        <!-- Datos de Registro -->
+        <dl class="space-y-3 text-xs border-b border-[#e5e5e5] pb-5">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <dt class="font-fort font-bold uppercase text-[#808080] shrink-0">Correo registrado</dt>
+            <dd id="profile-display-email" class="font-mono font-bold text-[#000000] truncate min-w-0">-</dd>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <dt class="font-fort font-bold uppercase text-[#808080]">Fecha de alta</dt>
+            <dd id="profile-display-date" class="font-mono text-[#333333]">-</dd>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <dt class="font-fort font-bold uppercase text-[#808080]">Estado en biblioteca</dt>
+            <dd id="profile-display-status" class="font-fort font-bold text-[#000000]">-</dd>
+          </div>
+        </dl>
+
+        <!-- Aviso de Sanción si aplica -->
+        <div
+          id="profile-sanction-box"
+          class="hidden bg-[#f6f6f6] border-l-4 border-[#fa6400] rounded p-4 space-y-1.5"
+        >
+          <p class="font-fort text-xs font-bold uppercase tracking-tight text-[#fa6400]">
+            Restricción activa por mora
+          </p>
+          <p id="profile-sanction-reason" class="font-fort-book text-xs text-[#333333] leading-relaxed">
+            Tienes préstamos vencidos pendientes de devolución.
+          </p>
+        </div>
+
+        <!-- Resumen de Actividad -->
+        <div class="space-y-3">
+          <h3 class="font-fort text-xs font-bold uppercase tracking-wider text-[#808080]">
+            Resumen de Actividad
+          </h3>
+          <div class="grid grid-cols-3 gap-2.5 text-center font-fort">
+            <a href="/mis-prestamos" class="border border-[#e5e5e5] rounded-md bg-[#f6f6f6] p-3 hover:border-[#fa6400] hover:bg-[#ffffff] transition duration-200 ease">
+              <span id="profile-stat-loans" class="block text-xl font-black text-[#000000]">0/3</span>
+              <span class="text-[10px] font-bold uppercase text-[#808080]">Cupo Activo</span>
+            </a>
+            <a href="/mis-prestamos?status=overdue" class="border border-[#e5e5e5] rounded-md bg-[#f6f6f6] p-3 hover:border-[#fa6400] hover:bg-[#ffffff] transition duration-200 ease">
+              <span id="profile-stat-overdue" class="block text-xl font-black text-[#fa6400]">0</span>
+              <span class="text-[10px] font-bold uppercase text-[#808080]">En Mora</span>
+            </a>
+            <a href="/lista-de-deseos" class="border border-[#e5e5e5] rounded-md bg-[#f6f6f6] p-3 hover:border-[#fa6400] hover:bg-[#ffffff] transition duration-200 ease">
+              <span id="profile-stat-wishlist" class="block text-xl font-black text-[#000000]">0</span>
+              <span class="text-[10px] font-bold uppercase text-[#808080]">En Deseos</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Columna Derecha: Formulario para Actualizar Datos -->
+      <section class="lg:col-span-7 archival-panel p-6 sm:p-9 min-w-0">
+        <div class="border-b border-[#e5e5e5] pb-4 mb-6">
+          <h2 class="font-fort text-2xl font-black text-[#000000] tracking-tight">
+            Actualizar Información Personal
+          </h2>
+          <p class="font-fort-book text-xs sm:text-sm text-[#808080] mt-1">
+            Modifica tu nombre o correo electrónico. Si deseas cambiar tu contraseña, completa también los campos de seguridad.
+          </p>
+        </div>
+
+        <form id="profile-update-form" class="space-y-5">
+          <div class="space-y-1.5">
+            <label for="profile-name" class="block font-fort text-xs uppercase tracking-tight text-[#000000] font-bold">
+              Nombre Completo
+            </label>
+            <input
+              id="profile-name"
+              name="name"
+              type="text"
+              required
+              minlength="2"
+              maxlength="100"
+              class="w-full prh-input px-3.5 py-3 text-sm text-[#333333]"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="profile-email" class="block font-fort text-xs uppercase tracking-tight text-[#000000] font-bold">
+              Correo Electrónico
+            </label>
+            <input
+              id="profile-email"
+              name="email"
+              type="email"
+              required
+              class="w-full prh-input px-3.5 py-3 text-sm text-[#333333]"
+            />
+          </div>
+
+          <div class="pt-4 border-t border-[#e5e5e5] space-y-4">
+            <div>
+              <h3 class="font-fort text-xs uppercase tracking-tight text-[#000000] font-bold">
+                Cambio de Contraseña (Opcional)
+              </h3>
+              <p class="font-fort-book text-xs text-[#808080] mt-0.5">
+                Deja estos campos en blanco si deseas conservar tu contraseña actual.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label for="profile-current-password" class="block font-fort text-xs uppercase tracking-tight text-[#333333] font-bold">
+                  Contraseña Actual
+                </label>
+                <input
+                  id="profile-current-password"
+                  name="currentPassword"
+                  type="password"
+                  placeholder="Solo si cambias la clave"
+                  class="w-full prh-input px-3.5 py-3 text-sm text-[#333333] placeholder-[#808080]"
+                />
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="profile-new-password" class="block font-fort text-xs uppercase tracking-tight text-[#333333] font-bold">
+                  Nueva Contraseña (mín. 6 caracteres)
+                </label>
+                <input
+                  id="profile-new-password"
+                  name="newPassword"
+                  type="password"
+                  minlength="6"
+                  placeholder="Nueva contraseña"
+                  class="w-full prh-input px-3.5 py-3 text-sm text-[#333333] placeholder-[#808080]"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 flex items-center justify-end gap-3">
+            <button
+              id="btn-save-profile"
+              type="submit"
+              class="w-full sm:w-auto btn-editorial-primary px-7 py-3.5 text-xs font-fort uppercase tracking-tight font-bold cursor-pointer"
+            >
+              Guardar Cambios en mi Perfil
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    import {
+      AuthAPI,
+      getStoredUser,
+      getStoredWishlistIds,
+      formatDate,
+      showToast,
+      type UserDTO,
+    } from '../lib/api';
+
+    const nameInput = document.getElementById('profile-name') as HTMLInputElement | null;
+    const emailInput = document.getElementById('profile-email') as HTMLInputElement | null;
+    const currentPassInput = document.getElementById('profile-current-password') as HTMLInputElement | null;
+    const newPassInput = document.getElementById('profile-new-password') as HTMLInputElement | null;
+    const saveBtn = document.getElementById('btn-save-profile') as HTMLButtonElement | null;
+
+    function populateProfileView(user: UserDTO, wishlistCount: number) {
+      const avatarEl = document.getElementById('profile-avatar');
+      const roleEl = document.getElementById('profile-role-badge');
+      const displayNameEl = document.getElementById('profile-display-name');
+      const displayEmailEl = document.getElementById('profile-display-email');
+      const displayDateEl = document.getElementById('profile-display-date');
+      const displayStatusEl = document.getElementById('profile-display-status');
+      const sanctionBox = document.getElementById('profile-sanction-box');
+      const sanctionReason = document.getElementById('profile-sanction-reason');
+      const statLoans = document.getElementById('profile-stat-loans');
+      const statOverdue = document.getElementById('profile-stat-overdue');
+      const statWishlist = document.getElementById('profile-stat-wishlist');
+
+      if (avatarEl) avatarEl.textContent = (user.name || 'U').charAt(0).toUpperCase();
+      if (roleEl) {
+        roleEl.textContent = user.role === 'admin' ? 'Administrador' : 'Estudiante';
+      }
+      if (displayNameEl) displayNameEl.textContent = user.name;
+      if (displayEmailEl) displayEmailEl.textContent = user.email;
+      if (displayDateEl) displayDateEl.textContent = formatDate(user.createdAt);
+
+      if (displayStatusEl) {
+        if (user.isSanctioned) {
+          displayStatusEl.textContent = 'Suspendido por mora';
+          displayStatusEl.className = 'font-fort font-bold text-[#fa6400]';
+          sanctionBox?.classList.remove('hidden');
+          if (sanctionReason && user.sanctionReason) {
+            sanctionReason.textContent = user.sanctionReason;
+          }
+        } else {
+          displayStatusEl.textContent = 'Habilitado';
+          displayStatusEl.className = 'font-fort font-bold text-[#000000]';
+          sanctionBox?.classList.add('hidden');
+        }
+      }
+
+      if (statLoans) statLoans.textContent = `${user.activeLoansCount ?? 0}/3`;
+      if (statOverdue) statOverdue.textContent = String(user.overdueLoansCount ?? 0);
+      if (statWishlist) statWishlist.textContent = String(wishlistCount);
+
+      if (nameInput) nameInput.value = user.name;
+      if (emailInput) emailInput.value = user.email;
+    }
+
+    async function initProfilePage() {
+      const stored = getStoredUser();
+      if (!stored) {
+        window.location.href = '/login';
+        return;
+      }
+      if (stored.role === 'admin') {
+        window.location.replace('/admin');
+        return;
+      }
+
+      populateProfileView(stored, getStoredWishlistIds().length);
+
+      try {
+        const fresh = await AuthAPI.fetchMe(true);
+        if (fresh?.user) {
+          if (fresh.user.role === 'admin') {
+            window.location.replace('/admin');
+            return;
+          }
+          populateProfileView(fresh.user, (fresh.wishlistBookIds || []).length);
+        }
+      } catch {
+        // Mantiene datos en caché si hay error temporal
+      }
+    }
+
+    document.getElementById('profile-update-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!nameInput || !emailInput || !saveBtn) return;
+
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const currentPassword = currentPassInput?.value || undefined;
+      const newPassword = newPassInput?.value || undefined;
+
+      const originalText = saveBtn.textContent;
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Guardando...';
+
+      try {
+        const res = await AuthAPI.updateProfile({
+          name,
+          email,
+          currentPassword,
+          newPassword,
+        });
+
+        if (currentPassInput) currentPassInput.value = '';
+        if (newPassInput) newPassInput.value = '';
+
+        populateProfileView(res.user, getStoredWishlistIds().length);
+
+        showToast({
+          type: 'success',
+          title: 'Perfil actualizado',
+          message: res.message,
+        });
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = originalText;
+      }
+    });
+
+    initProfilePage();
+  </script>
+</MainLayout>

@@ -1,0 +1,1198 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+---
+
+<MainLayout
+  title="Dirección y Administración - Biblioteca Universidad de Las Tunas"
+  activeNav="admin"
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10">
+    <!-- Aviso de Acceso Restringido (Sin cuentas demo mockeadas) -->
+    <div
+      id="admin-access-guard"
+      class="hidden archival-panel p-8 sm:p-12 text-center max-w-xl mx-auto my-8 space-y-4"
+    >
+      <p class="font-fort text-xs uppercase tracking-wider text-[#fa6400] font-bold">
+        Acceso Restringido
+      </p>
+      <h1 class="font-fort text-3xl font-black text-[#000000] tracking-tight">
+        Área Exclusiva de Dirección Bibliotecaria
+      </h1>
+      <p class="font-fort-book text-sm text-[#808080] leading-relaxed">
+        El panel de circulación física, gestión de fondo bibliográfico y supervisión de sanciones requiere una cuenta con privilegios de <strong>Administrador</strong> asignados en la base de datos.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-4">
+        <a
+          href="/login"
+          class="px-6 py-3 btn-editorial-primary font-fort text-xs uppercase tracking-tight font-bold"
+        >
+          Iniciar Sesión
+        </a>
+        <a
+          href="/"
+          class="px-6 py-3 rounded-full bg-[#f6f6f6] hover:bg-[#000000] text-[#333333] hover:text-[#ffffff] border border-[#cccccc] hover:border-[#000000] font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease"
+        >
+          Volver al Catálogo
+        </a>
+      </div>
+    </div>
+
+    <!-- Contenido Principal del Panel Administrativo -->
+    <div id="admin-dashboard-content" class="hidden space-y-10">
+      <!-- Encabezado y Acciones Operativas -->
+      <div class="archival-panel p-6 sm:p-9 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div class="space-y-2 border-l-4 border-[#fa6400] pl-4 min-w-0">
+          <p class="font-fort text-xs uppercase tracking-wider text-[#fa6400] font-bold">
+            Gestión de Circulación e Inventario
+          </p>
+          <h1 class="font-fort text-3xl sm:text-4xl font-black tracking-tight text-[#000000]">
+            Mesa de Control Bibliotecario
+          </h1>
+          <p class="font-fort-book text-sm text-[#333333] max-w-2xl leading-relaxed">
+            Autoriza entregas físicas de ejemplares (7 o 14 días), registra devoluciones con levantamiento automático de sanciones, supervisa lectores en mora y actualiza el fondo documental.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            id="btn-open-manual-loan"
+            type="button"
+            class="px-5 py-2.5 btn-editorial-primary font-fort text-xs uppercase tracking-tight font-bold cursor-pointer"
+          >
+            + Préstamo en Sala
+          </button>
+          <button
+            id="btn-open-create-book"
+            type="button"
+            class="px-5 py-2.5 btn-editorial-accent font-fort text-xs uppercase tracking-tight font-bold cursor-pointer"
+          >
+            + Catalogar Obra
+          </button>
+          <button
+            id="btn-sync-sanctions"
+            type="button"
+            class="px-5 py-2.5 rounded-full bg-[#f6f6f6] hover:bg-[#000000] text-[#333333] hover:text-[#ffffff] border border-[#cccccc] hover:border-[#000000] font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer"
+          >
+            Sincronizar Mora
+          </button>
+        </div>
+      </div>
+
+      <!-- Registro de Indicadores Operativos -->
+      <div class="archival-panel grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-[#e5e5e5] overflow-hidden">
+        <div class="p-5 sm:p-6">
+          <span class="font-fort text-[11px] font-bold uppercase tracking-wider text-[#808080] block">Préstamos Activos</span>
+          <p id="kpi-active-loans" class="font-fort text-3xl sm:text-4xl font-black text-[#000000] tracking-tight mt-1.5">0</p>
+          <span class="font-fort-book text-xs text-[#808080] block mt-1">Ejemplares en circulación</span>
+        </div>
+
+        <div class="p-5 sm:p-6">
+          <span class="font-fort text-[11px] font-bold uppercase tracking-wider text-[#808080] block">Por Entregar</span>
+          <p id="kpi-requested-loans" class="font-fort text-3xl sm:text-4xl font-black text-[#000000] tracking-tight mt-1.5">0</p>
+          <span class="font-fort-book text-xs text-[#808080] block mt-1">Solicitudes pendientes</span>
+        </div>
+
+        <div class="p-5 sm:p-6">
+          <span class="font-fort text-[11px] font-bold uppercase tracking-wider text-[#fa6400] block">En Mora</span>
+          <p id="kpi-overdue-loans" class="font-fort text-3xl sm:text-4xl font-black text-[#fa6400] tracking-tight mt-1.5">0</p>
+          <span class="font-fort-book text-xs text-[#fa6400] block mt-1">Plazo vencido</span>
+        </div>
+
+        <div class="p-5 sm:p-6">
+          <span class="font-fort text-[11px] font-bold uppercase tracking-wider text-[#fa6400] block">Sancionados</span>
+          <p id="kpi-sanctioned-users" class="font-fort text-3xl sm:text-4xl font-black text-[#fa6400] tracking-tight mt-1.5">0</p>
+          <span class="font-fort-book text-xs text-[#808080] block mt-1">Cuentas suspendidas</span>
+        </div>
+
+        <div class="p-5 sm:p-6 col-span-2 lg:col-span-1 bg-[#f6f6f6]">
+          <span class="font-fort text-[11px] font-bold uppercase tracking-wider text-[#000000] block">Existencias</span>
+          <p id="kpi-stock-copies" class="font-fort text-2xl sm:text-3xl font-black text-[#000000] tracking-tight mt-1.5">0 / 0</p>
+          <span class="font-fort-book text-xs text-[#808080] block mt-1">Libres / Total físico</span>
+        </div>
+      </div>
+
+      <!-- Pestañas de Secciones (CTAs pill rounded-full) -->
+      <div class="bg-[#f6f6f6] border border-[#e5e5e5] rounded-md shadow-[0_3px_6px_rgba(0,0,0,0.16)] p-2.5 flex flex-wrap gap-2">
+        <button
+          type="button"
+          data-admin-tab="loans"
+          class="admin-tab-btn px-4 py-2.5 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer bg-[#fa6400] text-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)]"
+        >
+          1. Circulación y Devoluciones
+        </button>
+        <button
+          type="button"
+          data-admin-tab="overdue"
+          class="admin-tab-btn px-4 py-2.5 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer text-[#fa6400] bg-[#ffffff] border border-[#e5e5e5]"
+        >
+          2. Lectores en Mora
+        </button>
+        <button
+          type="button"
+          data-admin-tab="popular"
+          class="admin-tab-btn px-4 py-2.5 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer text-[#333333] bg-[#ffffff] border border-[#e5e5e5]"
+        >
+          3. Obras Más Solicitadas
+        </button>
+        <button
+          type="button"
+          data-admin-tab="inventory"
+          class="admin-tab-btn px-4 py-2.5 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer text-[#333333] bg-[#ffffff] border border-[#e5e5e5]"
+        >
+          4. Inventario Bibliográfico
+        </button>
+        <button
+          type="button"
+          data-admin-tab="profile"
+          class="admin-tab-btn px-4 py-2.5 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer text-[#333333] bg-[#ffffff] border border-[#e5e5e5]"
+        >
+          5. Mi Perfil y Cuenta
+        </button>
+      </div>
+
+      <!-- TAB 1: Control Operativo de Préstamos -->
+      <section id="tab-panel-loans" class="archival-panel p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#e5e5e5] pb-4">
+          <div class="min-w-0">
+            <h2 class="font-shift text-xl font-bold text-[#000000]">
+              Libro de Registro de Préstamos y Entregas
+            </h2>
+            <p class="font-fort-book text-xs sm:text-sm text-[#808080] mt-0.5">
+              Confirma salidas físicas de sala y registra devoluciones para actualizar el inventario y levantar restricciones.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <select
+              id="admin-loan-status-filter"
+              class="px-3.5 py-2 prh-input font-fort text-xs font-bold uppercase tracking-tight text-[#333333] cursor-pointer"
+            >
+              <option value="all">Estado: Todos</option>
+              <option value="requested">Solicitados (Por entregar)</option>
+              <option value="active">Activos (En préstamo)</option>
+              <option value="overdue">En Mora (Vencidos)</option>
+              <option value="returned">Devueltos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto w-full">
+          <table class="w-full text-left border-collapse text-xs min-w-[640px]">
+            <thead>
+              <tr class="border-b-2 border-[#000000] font-fort text-[11px] font-bold text-[#808080] uppercase tracking-wider">
+                <th class="py-3.5 px-3">Lector</th>
+                <th class="py-3.5 px-3">Obra / ISBN</th>
+                <th class="py-3.5 px-3">Estado</th>
+                <th class="py-3.5 px-3">Fechas</th>
+                <th class="py-3.5 px-3 text-right">Operación</th>
+              </tr>
+            </thead>
+            <tbody id="admin-loans-tbody" class="divide-y divide-[#e5e5e5]"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: Lectores con Libros en Atraso -->
+      <section id="tab-panel-overdue" class="hidden archival-panel p-5 sm:p-7 space-y-5">
+        <div class="border-b border-[#e5e5e5] pb-4">
+          <h2 class="font-shift text-xl font-bold text-[#000000]">
+            Relación de Lectores con Préstamos Vencidos
+          </h2>
+          <p class="font-fort-book text-xs sm:text-sm text-[#808080] mt-0.5">
+            Cuentas con suspensión preventiva automática. Registra la recepción del ejemplar para restablecer la cuenta de inmediato.
+          </p>
+        </div>
+
+        <div id="overdue-users-container" class="space-y-4"></div>
+      </section>
+
+      <!-- TAB 3: Obras Más Solicitadas -->
+      <section id="tab-panel-popular" class="hidden archival-panel p-5 sm:p-7 space-y-5">
+        <div class="border-b border-[#e5e5e5] pb-4">
+          <h2 class="font-shift text-xl font-bold text-[#000000]">
+            Estadística de Obras con Mayor Circulación
+          </h2>
+          <p class="font-fort-book text-xs sm:text-sm text-[#808080] mt-0.5">
+            Índice histórico de préstamos acumulados, ejemplares activos y valoración de los lectores.
+          </p>
+        </div>
+
+        <div id="popular-books-container" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 4: Inventario Bibliográfico -->
+      <section id="tab-panel-inventory" class="hidden archival-panel p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#e5e5e5] pb-4">
+          <div class="min-w-0">
+            <h2 class="font-shift text-xl font-bold text-[#000000]">
+              Catálogo e Inventario de Ejemplares
+            </h2>
+            <p class="font-fort-book text-xs sm:text-sm text-[#808080] mt-0.5">
+              Administra fichas bibliográficas, códigos ISBN y cantidad de copias físicas.
+            </p>
+          </div>
+          <button
+            id="btn-open-create-book-2"
+            type="button"
+            class="px-5 py-2.5 btn-editorial-primary font-fort text-xs uppercase tracking-tight font-bold cursor-pointer shrink-0"
+          >
+            + Registrar Nueva Obra
+          </button>
+        </div>
+
+        <div class="overflow-x-auto w-full">
+          <table class="w-full text-left border-collapse text-xs min-w-[720px]">
+            <thead>
+              <tr class="border-b-2 border-[#000000] font-fort text-[11px] font-bold text-[#808080] uppercase tracking-wider">
+                <th class="py-3.5 px-3 min-w-[200px]">Título y Autor</th>
+                <th class="py-3.5 px-3 min-w-[170px]">Materia / ISBN</th>
+                <th class="py-3.5 px-3 min-w-[130px]">Existencias</th>
+                <th class="py-3.5 px-3 min-w-[110px]">Valoración</th>
+                <th class="py-3.5 px-3 text-right min-w-[160px]">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="admin-inventory-tbody" class="divide-y divide-[#e5e5e5]"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 5: Mi Perfil y Cuenta de Administrador -->
+      <section id="tab-panel-profile" class="hidden archival-panel p-6 sm:p-9 space-y-8">
+        <div class="border-b border-[#e5e5e5] pb-4">
+          <p class="font-fort text-xs uppercase tracking-wider text-[#fa6400] font-bold">
+            Expediente de Dirección y Credenciales
+          </p>
+          <h2 class="font-shift text-2xl sm:text-3xl font-black text-[#000000] tracking-tight mt-1">
+            Mi Perfil de Administrador
+          </h2>
+          <p class="font-fort-book text-xs sm:text-sm text-[#808080] mt-1">
+            Gestiona tus datos de acceso institucional y actualiza tus credenciales del personal bibliotecario.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Columna Izquierda: Ficha Institucional Admin -->
+          <div class="lg:col-span-5 bg-[#f6f6f6] border border-[#e5e5e5] rounded-md p-6 space-y-6">
+            <div class="flex items-center gap-4 border-b border-[#e5e5e5] pb-5">
+              <div
+                id="admin-profile-avatar"
+                class="w-14 h-14 rounded-full bg-[#fa6400] text-[#ffffff] font-fort font-black text-2xl flex items-center justify-center shrink-0 shadow-[0_3px_6px_rgba(0,0,0,0.16)]"
+              >
+                A
+              </div>
+              <div class="min-w-0">
+                <span class="inline-block font-fort text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#000000] text-[#ffffff]">
+                  Personal de Dirección
+                </span>
+                <h3 id="admin-profile-display-name" class="font-shift text-xl font-bold text-[#000000] mt-1 truncate">
+                  -
+                </h3>
+              </div>
+            </div>
+
+            <dl class="space-y-3.5 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <dt class="font-fort font-bold uppercase text-[#808080]">Rol de Cuenta</dt>
+                <dd class="font-fort font-bold text-[#fa6400] uppercase">Administrador General</dd>
+              </div>
+              <div class="flex items-center justify-between gap-2 min-w-0">
+                <dt class="font-fort font-bold uppercase text-[#808080] shrink-0">Correo Registrado</dt>
+                <dd id="admin-profile-display-email" class="font-mono font-bold text-[#000000] truncate min-w-0">-</dd>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <dt class="font-fort font-bold uppercase text-[#808080]">Fecha de Alta</dt>
+                <dd id="admin-profile-display-date" class="font-mono text-[#333333]">-</dd>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <dt class="font-fort font-bold uppercase text-[#808080]">Alcance Operativo</dt>
+                <dd class="font-fort font-bold text-[#000000]">Gestión Total de Inventario y Circulación</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Columna Derecha: Formulario de Actualización -->
+          <div class="lg:col-span-7 bg-[#ffffff] border border-[#e5e5e5] rounded-md p-6 sm:p-7">
+            <h3 class="font-fort text-sm uppercase tracking-tight text-[#000000] font-bold border-b border-[#e5e5e5] pb-3 mb-5">
+              Actualizar Datos de Cuenta
+            </h3>
+
+            <form id="admin-profile-form" class="space-y-5 text-xs">
+              <div class="space-y-1.5">
+                <label for="admin-name" class="block font-fort uppercase tracking-tight text-[#000000] font-bold">
+                  Nombre Completo
+                </label>
+                <input
+                  id="admin-name"
+                  type="text"
+                  required
+                  minlength="2"
+                  maxlength="100"
+                  class="w-full prh-input px-3.5 py-2.5 text-sm text-[#333333]"
+                />
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="admin-email" class="block font-fort uppercase tracking-tight text-[#000000] font-bold">
+                  Correo Electrónico
+                </label>
+                <input
+                  id="admin-email"
+                  type="email"
+                  required
+                  class="w-full prh-input px-3.5 py-2.5 text-sm text-[#333333]"
+                />
+              </div>
+
+              <div class="pt-4 border-t border-[#e5e5e5] space-y-4">
+                <div>
+                  <h4 class="font-fort text-xs uppercase tracking-tight text-[#000000] font-bold">
+                    Actualización de Contraseña (Opcional)
+                  </h4>
+                  <p class="font-fort-book text-xs text-[#808080] mt-0.5">
+                    Deja los siguientes campos vacíos si deseas conservar la clave actual.
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="space-y-1.5">
+                    <label for="admin-curr-pass" class="block font-fort uppercase tracking-tight text-[#333333] font-bold">
+                      Contraseña Actual
+                    </label>
+                    <input
+                      id="admin-curr-pass"
+                      type="password"
+                      placeholder="Solo si cambias contraseña"
+                      class="w-full prh-input px-3.5 py-2.5 text-sm text-[#333333] placeholder-[#808080]"
+                    />
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <label for="admin-new-pass" class="block font-fort uppercase tracking-tight text-[#333333] font-bold">
+                      Nueva Contraseña (mín. 6 caracteres)
+                    </label>
+                    <input
+                      id="admin-new-pass"
+                      type="password"
+                      minlength="6"
+                      placeholder="Nueva contraseña"
+                      class="w-full prh-input px-3.5 py-2.5 text-sm text-[#333333] placeholder-[#808080]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3 flex items-center justify-end">
+                <button
+                  id="btn-save-admin-profile"
+                  type="submit"
+                  class="w-full sm:w-auto btn-editorial-primary px-7 py-3 text-xs font-fort uppercase tracking-tight font-bold cursor-pointer"
+                >
+                  Guardar Cambios de Cuenta
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- MODAL 1: Préstamo Manual en Sala -->
+    <div
+      id="modal-manual-loan"
+      class="hidden fixed inset-0 z-50 bg-[#000000]/80 backdrop-blur-sm flex items-center justify-center p-4 overscroll-contain"
+    >
+      <div class="archival-panel max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-[6px_6px_20px_rgba(0,0,0,0.4)] my-auto">
+        <div class="flex items-center justify-between border-b border-[#e5e5e5] pb-3.5">
+          <h3 class="font-fort text-2xl font-black text-[#000000] tracking-tight">Préstamo Directo en Sala</h3>
+          <button type="button" id="close-manual-loan" class="w-8 h-8 rounded-full bg-[#ffffff] hover:bg-[#000000] text-[#333333] hover:text-[#ffffff] border border-[#cccccc] flex items-center justify-center font-fort font-black text-xs cursor-pointer transition duration-200 ease shrink-0" title="Cerrar modal">✕</button>
+        </div>
+        <p class="font-fort-book text-xs sm:text-sm text-[#808080]">
+          Registra la entrega inmediata a un lector verificando cupo disponible, ausencia de mora y existencias en estantería.
+        </p>
+
+        <form id="form-manual-loan" class="space-y-4">
+          <div>
+            <label class="block font-fort text-xs uppercase tracking-tight text-[#000000] font-bold mb-1.5">Lector</label>
+            <select
+              id="manual-user-select"
+              required
+              class="w-full prh-input px-3.5 py-2.5 text-xs text-[#333333]"
+            ></select>
+          </div>
+
+          <div>
+            <label class="block font-fort text-xs uppercase tracking-tight text-[#000000] font-bold mb-1.5">Obra Disponible</label>
+            <select
+              id="manual-book-select"
+              required
+              class="w-full prh-input px-3.5 py-2.5 text-xs text-[#333333]"
+            ></select>
+          </div>
+
+          <div>
+            <label class="block font-fort text-xs uppercase tracking-tight text-[#000000] font-bold mb-1.5">Plazo de Préstamo</label>
+            <select
+              id="manual-period-select"
+              class="w-full prh-input px-3.5 py-2.5 text-xs text-[#333333]"
+            >
+              <option value="14">14 días (Plazo regular)</option>
+              <option value="7">7 días (Consulta breve)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2.5 pt-3">
+            <button
+              type="button"
+              id="cancel-manual-loan"
+              class="px-5 py-2.5 rounded-full bg-[#f6f6f6] hover:bg-[#000000] text-[#333333] hover:text-[#ffffff] border border-[#cccccc] font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="px-6 py-2.5 btn-editorial-primary font-fort text-xs uppercase tracking-tight font-bold cursor-pointer"
+            >
+              Confirmar Entrega
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 2: Crear / Editar Obra -->
+    <div
+      id="modal-book-crud"
+      class="hidden fixed inset-0 z-50 bg-[#000000]/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overscroll-contain"
+    >
+      <div class="archival-panel max-w-2xl w-full max-h-[90vh] flex flex-col shadow-[6px_6px_24px_rgba(0,0,0,0.5)] border-2 border-[#000000] overflow-hidden my-auto">
+        <!-- Encabezado fijo de la ficha de edición -->
+        <div class="flex items-center justify-between border-b-2 border-[#000000] px-6 py-4 bg-[#f6f6f6] shrink-0">
+          <div class="min-w-0 pr-2">
+            <span class="font-fort text-[10px] font-bold uppercase tracking-wider text-[#fa6400] block">Gestión Documental</span>
+            <h3 id="modal-book-title" class="font-fort text-xl sm:text-2xl font-black text-[#000000] tracking-tight truncate">
+              Catalogar Nueva Obra
+            </h3>
+          </div>
+          <button
+            type="button"
+            id="close-book-modal"
+            class="w-8 h-8 rounded-full bg-[#ffffff] hover:bg-[#000000] text-[#333333] hover:text-[#ffffff] border border-[#cccccc] flex items-center justify-center font-fort font-black text-xs cursor-pointer transition duration-200 ease shrink-0"
+            title="Cerrar ficha"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Cuerpo con scroll independiente: permite subir y bajar dentro de la ficha de editar sin mover la pantalla de abajo -->
+        <div class="flex-1 overflow-y-auto p-5 sm:p-7 space-y-4 overscroll-contain">
+          <form id="form-book-crud" class="space-y-4 text-xs">
+            <input type="hidden" id="book-crud-id" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label for="book-title" class="block font-fort uppercase tracking-tight text-[#000000] font-bold mb-1">Título de la Obra</label>
+                <input id="book-title" type="text" required class="w-full prh-input px-3.5 py-2.5 text-sm" />
+              </div>
+
+              <div>
+                <label for="book-author" class="block font-fort uppercase tracking-tight text-[#000000] font-bold mb-1">Autor(es)</label>
+                <input id="book-author" type="text" required class="w-full prh-input px-3.5 py-2.5 text-sm" />
+              </div>
+
+              <div>
+                <label for="book-category" class="block font-fort uppercase tracking-tight text-[#000000] font-bold mb-1">Materia / Categoría</label>
+                <input id="book-category" type="text" required placeholder="Ej. Ingeniería de Software, Ciencias, Historia" class="w-full prh-input px-3.5 py-2.5 text-sm" />
+              </div>
+
+              <div>
+                <label for="book-isbn" class="block font-fort uppercase tracking-tight text-[#000000] font-bold mb-1">Código ISBN</label>
+                <input id="book-isbn" type="text" required placeholder="978-..." class="w-full prh-input px-3.5 py-2.5 font-mono text-sm" />
+              </div>
+
+              <div>
+                <label for="book-total-stock" class="block font-fort uppercase tracking-tight text-[#000000] font-bold mb-1">Total de Ejemplares</label>
+                <input id="book-total-stock" type="number" min="1" max="500" required value="1" class="w-full prh-input px-3.5 py-2.5 font-mono text-sm" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="book-cover" class="block font-fort uppercase tracking-tight text-[#000000] font-bold mb-1">URL de Imagen de Portada</label>
+                <input id="book-cover" type="url" required placeholder="https://..." class="w-full prh-input px-3.5 py-2.5 font-mono text-sm" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="book-description" class="block font-fort uppercase tracking-tight text-[#000000] font-bold mb-1">Sinopsis / Descripción Documental</label>
+                <textarea id="book-description" rows="4" required class="w-full prh-input px-3.5 py-2.5 text-sm"></textarea>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Pie de acciones fijo siempre visible al fondo de la ficha -->
+        <div class="flex flex-wrap items-center justify-end gap-2.5 px-6 py-4 bg-[#f6f6f6] border-t border-[#e5e5e5] shrink-0">
+          <button
+            type="button"
+            id="cancel-book-modal"
+            class="px-5 py-2.5 rounded-full bg-[#ffffff] hover:bg-[#000000] text-[#333333] hover:text-[#ffffff] border border-[#cccccc] font-fort uppercase tracking-tight text-xs font-bold transition duration-200 ease cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            form="form-book-crud"
+            id="btn-submit-book"
+            class="px-6 py-2.5 btn-editorial-primary font-fort uppercase tracking-tight text-xs font-bold cursor-pointer"
+          >
+            Guardar Ficha
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import {
+      AdminAPI,
+      BooksAPI,
+      AuthAPI,
+      getStoredUser,
+      escapeHtml,
+      formatDate,
+      showToast,
+      type BookDTO,
+      type LoanDTO,
+      type UserDTO,
+    } from '../lib/api';
+
+    let allAdminLoans: LoanDTO[] = [];
+    let allBooks: BookDTO[] = [];
+    let allUsers: UserDTO[] = [];
+
+    function lockBodyScroll() {
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+    }
+
+    function unlockBodyScroll() {
+      const bModal = document.getElementById('modal-book-crud');
+      const mModal = document.getElementById('modal-manual-loan');
+      const bookOpen = bModal && !bModal.classList.contains('hidden');
+      const manualOpen = mModal && !mModal.classList.contains('hidden');
+      if (!bookOpen && !manualOpen) {
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
+      }
+    }
+
+    function switchTab(tab: string) {
+      ['loans', 'overdue', 'popular', 'inventory', 'profile'].forEach((t) => {
+        const panel = document.getElementById(`tab-panel-${t}`);
+        if (t === tab) {
+          panel?.classList.remove('hidden');
+        } else {
+          panel?.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+        const t = (btn as HTMLElement).dataset.adminTab;
+        if (t === tab) {
+          btn.className =
+            'admin-tab-btn px-4 py-2.5 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer bg-[#fa6400] text-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)]';
+        } else {
+          btn.className =
+            'admin-tab-btn px-4 py-2.5 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer text-[#333333] bg-[#ffffff] hover:bg-[#000000] hover:text-[#ffffff] border border-[#e5e5e5]';
+        }
+      });
+    }
+
+    function renderAdminLoansTable() {
+      const tbody = document.getElementById('admin-loans-tbody');
+      const filterEl = document.getElementById('admin-loan-status-filter') as HTMLSelectElement | null;
+      if (!tbody) return;
+
+      const statusFilter = filterEl?.value || 'all';
+      const filtered =
+        statusFilter === 'all'
+          ? allAdminLoans
+          : allAdminLoans.filter((l) => l.status === statusFilter);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center font-fort text-xs text-[#808080]">No existen registros de circulación bajo este filtro.</td></tr>`;
+        return;
+      }
+
+      const badgeMap: Record<string, string> = {
+        requested: 'bg-[#f6f6f6] text-[#000000] border-[#cccccc]',
+        active: 'bg-[#000000] text-[#ffffff] border-[#000000]',
+        overdue: 'bg-[#fa6400] text-[#ffffff] border-[#fa6400]',
+        returned: 'bg-[#f6f6f6] text-[#808080] border-[#e5e5e5]',
+      };
+
+      tbody.innerHTML = filtered
+        .map((loan) => {
+          let actionHtml = '<span class="font-fort text-[11px] font-bold text-[#808080]">CERRADO</span>';
+
+          if (loan.status === 'requested') {
+            actionHtml = `
+              <div class="inline-flex items-center gap-1.5">
+                <select id="period-${escapeHtml(loan.id)}" class="px-2.5 py-1.5 rounded border border-[#cccccc] font-fort text-xs bg-[#ffffff] text-[#333333]">
+                  <option value="14">14 días</option>
+                  <option value="7">7 días</option>
+                </select>
+                <button
+                  type="button"
+                  data-deliver-id="${escapeHtml(loan.id)}"
+                  class="btn-admin-deliver px-3.5 py-1.5 rounded-full bg-[#fa6400] hover:bg-[#000000] text-[#ffffff] font-fort text-[11px] uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer shadow-[0_3px_6px_rgba(0,0,0,0.16)]"
+                >
+                  Entregar
+                </button>
+              </div>
+            `;
+          } else if (loan.status === 'active' || loan.status === 'overdue') {
+            actionHtml = `
+              <button
+                type="button"
+                data-return-id="${escapeHtml(loan.id)}"
+                class="btn-admin-return px-3.5 py-1.5 rounded-full ${
+                  loan.status === 'overdue'
+                    ? 'bg-[#fa6400] hover:bg-[#000000] text-[#ffffff]'
+                    : 'bg-[#000000] hover:bg-[#fa6400] text-[#ffffff]'
+                } font-fort text-[11px] uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer shadow-[0_3px_6px_rgba(0,0,0,0.16)]"
+              >
+                ${loan.status === 'overdue' ? 'Recibir y Desbloquear' : 'Registrar Devolución'}
+              </button>
+            `;
+          }
+
+          return `
+            <tr class="hover:bg-[#f6f6f6] transition duration-200 ease">
+              <td class="py-3.5 px-3">
+                <p class="font-fort font-bold text-[#000000]">${escapeHtml(loan.user?.name || 'Lector')}</p>
+                <p class="font-mono text-[11px] text-[#808080]">${escapeHtml(loan.user?.email || '')}</p>
+                ${
+                  loan.user?.isSanctioned
+                    ? `<span class="inline-block mt-1 font-fort text-[9px] font-bold uppercase px-2 py-0.5 rounded bg-[#fa6400] text-[#ffffff]">En Mora</span>`
+                    : ''
+                }
+              </td>
+              <td class="py-3.5 px-3">
+                <p class="font-fort font-bold text-[#000000] line-clamp-1">${escapeHtml(loan.book?.title || '')}</p>
+                <p class="font-mono text-[11px] text-[#808080]">ISBN ${escapeHtml(loan.book?.isbn || '')}</p>
+              </td>
+              <td class="py-3.5 px-3">
+                <span class="px-2.5 py-0.5 rounded font-fort text-[10px] uppercase font-bold border ${badgeMap[loan.status] || ''}">
+                  ${escapeHtml(loan.statusLabel || loan.status)}
+                </span>
+              </td>
+              <td class="py-3.5 px-3 font-mono text-[11px] text-[#808080]">
+                <div>Solicitud: ${formatDate(loan.requestedAt)}</div>
+                ${loan.dueDate ? `<div>Vence: <strong class="text-[#000000]">${formatDate(loan.dueDate)}</strong></div>` : ''}
+              </td>
+              <td class="py-3.5 px-3 text-right">
+                ${actionHtml}
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      tbody.querySelectorAll('.btn-admin-deliver').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const loanId = (btn as HTMLElement).dataset.deliverId;
+          if (!loanId) return;
+          const periodSelect = document.getElementById(`period-${loanId}`) as HTMLSelectElement | null;
+          const days = Number(periodSelect?.value || 14) as 7 | 14;
+          const res = await AdminAPI.deliverLoan(loanId, { loanPeriodDays: days });
+          showToast({
+            type: 'success',
+            title: 'Ejemplar entregado',
+            message: res.message,
+          });
+          await loadAdminDashboard();
+        });
+      });
+
+      tbody.querySelectorAll('.btn-admin-return').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const loanId = (btn as HTMLElement).dataset.returnId;
+          if (!loanId) return;
+          const res = await AdminAPI.returnLoan(loanId);
+          showToast({
+            type: 'success',
+            title: 'Devolución registrada',
+            message: res.message,
+          });
+          await loadAdminDashboard();
+        });
+      });
+    }
+
+    function renderOverdueUsers(
+      overdueUsers: Array<{ user: UserDTO; overdueLoans: LoanDTO[] }>
+    ) {
+      const container = document.getElementById('overdue-users-container');
+      if (!container) return;
+
+      if (!overdueUsers || overdueUsers.length === 0) {
+        container.innerHTML = `
+          <div class="bg-[#f6f6f6] border border-[#e5e5e5] rounded-md p-8 text-center text-[#333333] font-fort text-xs font-bold uppercase tracking-wider">
+            No existen lectores con ejemplares vencidos en este momento.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = overdueUsers
+        .map(
+          ({ user, overdueLoans }) => `
+          <div class="border-2 border-[#fa6400] rounded-md bg-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)] p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded font-fort text-[10px] font-bold bg-[#fa6400] text-[#ffffff] uppercase">
+                    Suspendido por Mora
+                  </span>
+                  <h3 class="font-shift text-xl font-bold text-[#000000]">${escapeHtml(user.name)}</h3>
+                </div>
+                <p class="font-mono text-xs text-[#808080] mt-0.5">
+                  ${escapeHtml(user.email)}
+                </p>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-[#e5e5e5]">
+              ${overdueLoans
+                .map(
+                  (loan) => `
+                  <div class="bg-[#f6f6f6] border border-[#e5e5e5] rounded p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                    <div>
+                      <p class="font-fort font-bold text-[#000000]">- ${escapeHtml(loan.book?.title || 'Ejemplar en mora')}</p>
+                      <p class="font-mono text-[11px] text-[#fa6400] font-bold mt-0.5">
+                        Vencimiento: ${formatDate(loan.dueDate)} (${Math.abs(loan.daysRemainingOrOverdue || 1)} día(s) de retraso)
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      data-overdue-return-id="${escapeHtml(loan.id)}"
+                      class="btn-overdue-return px-4 py-2 rounded-full bg-[#000000] hover:bg-[#fa6400] text-[#ffffff] font-fort text-[11px] uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer shrink-0"
+                    >
+                      Recibir y Rehabilitar Cuenta
+                    </button>
+                  </div>
+                `
+                )
+                .join('')}
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      container.querySelectorAll('.btn-overdue-return').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const loanId = (btn as HTMLElement).dataset.overdueReturnId;
+          if (!loanId) return;
+          const res = await AdminAPI.returnLoan(loanId);
+          showToast({
+            type: 'success',
+            title: 'Devolución completada',
+            message: res.message,
+          });
+          await loadAdminDashboard();
+        });
+      });
+    }
+
+    function renderPopularBooks(
+      popularBooks: Array<{ book: BookDTO; totalLoansCount: number; activeLoansCount: number }>
+    ) {
+      const container = document.getElementById('popular-books-container');
+      if (!container) return;
+
+      if (!popularBooks || popularBooks.length === 0) {
+        container.innerHTML = `<p class="font-fort text-xs text-[#808080]">Sin registros estadísticos de circulación.</p>`;
+        return;
+      }
+
+      const maxBorrows = Math.max(...popularBooks.map((p) => p.totalLoansCount || 1), 1);
+
+      container.innerHTML = popularBooks
+        .map((item, idx) => {
+          const pct = Math.max(8, Math.round(((item.totalLoansCount || 0) / maxBorrows) * 100));
+          return `
+            <div class="bg-[#f6f6f6] border border-[#e5e5e5] rounded-md p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-3.5 flex-1 min-w-0 w-full">
+                <span class="w-9 h-9 rounded-full bg-[#000000] text-[#ffffff] font-fort font-black text-xs flex items-center justify-center shrink-0">
+                  #${idx + 1}
+                </span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-shift text-xl font-bold text-[#000000] truncate">${escapeHtml(item.book.title)}</h3>
+                    <span class="font-mono text-xs font-bold text-[#fa6400] shrink-0">${Number(item.book.averageRating || 0).toFixed(1)}/5</span>
+                  </div>
+                  <p class="font-fort-book text-xs text-[#808080] truncate">${escapeHtml(item.book.author)} - ${escapeHtml(item.book.category)}</p>
+                  <div class="w-full bg-[#ffffff] rounded-full h-2 mt-2 overflow-hidden border border-[#e5e5e5]">
+                    <div class="bg-[#fa6400] h-full" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 shrink-0 font-mono text-xs">
+                <div class="sm:text-right">
+                  <span class="block font-fort font-bold text-[#000000]">${item.totalLoansCount} préstamos</span>
+                  <span class="text-[11px] text-[#808080]">${item.activeLoansCount} activos - Stock: ${item.book.availableStock}/${item.book.totalStock}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderInventoryTable() {
+      const tbody = document.getElementById('admin-inventory-tbody');
+      if (!tbody) return;
+
+      if (allBooks.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center font-fort text-xs text-[#808080]">El inventario no tiene obras registradas. Usa el botón + Catalogar Obra para añadir títulos.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = allBooks
+        .map(
+          (book) => `
+          <tr class="hover:bg-[#f6f6f6] transition duration-200 ease">
+            <td class="py-3.5 px-3">
+              <p class="font-fort font-bold text-[#000000]">${escapeHtml(book.title)}</p>
+              <p class="font-fort-book text-xs text-[#808080]">${escapeHtml(book.author)}</p>
+            </td>
+            <td class="py-3.5 px-3 min-w-[170px] align-top">
+              <span class="inline-block whitespace-nowrap px-2.5 py-1 rounded font-fort text-[10px] font-bold uppercase bg-[#f6f6f6] text-[#000000] border border-[#e5e5e5] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                ${escapeHtml(book.category)}
+              </span>
+              <p class="font-mono text-[11px] text-[#808080] mt-1.5 whitespace-nowrap">
+                <span class="font-bold text-[#555555]">ISBN:</span> ${escapeHtml(book.isbn)}
+              </p>
+            </td>
+            <td class="py-3.5 px-3 font-mono align-middle">
+              <span class="font-bold ${book.availableStock > 0 ? 'text-[#000000]' : 'text-[#fa6400]'}">
+                ${book.availableStock} / ${book.totalStock} libres
+              </span>
+            </td>
+            <td class="py-3.5 px-3 font-mono font-bold text-[#000000] align-middle">
+              ${Number(book.averageRating || 0).toFixed(1)} (${book.reviewsCount || 0})
+            </td>
+            <td class="py-3.5 px-3 text-right font-fort whitespace-nowrap align-middle min-w-[160px]">
+              <div class="inline-flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  data-edit-book="${escapeHtml(book.id)}"
+                  class="btn-edit-book inline-flex items-center justify-center min-w-[68px] px-3.5 py-1.5 rounded bg-[#f6f6f6] hover:bg-[#000000] text-[#333333] hover:text-[#ffffff] border border-[#cccccc] hover:border-[#000000] text-[11px] uppercase font-bold shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition duration-200 ease cursor-pointer whitespace-nowrap"
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  data-del-book="${escapeHtml(book.id)}"
+                  class="btn-del-book inline-flex items-center justify-center min-w-[60px] px-3.5 py-1.5 rounded bg-[#ffffff] hover:bg-[#fa6400] text-[#fa6400] hover:text-[#ffffff] border border-[#fa6400] text-[11px] uppercase font-bold shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition duration-200 ease cursor-pointer whitespace-nowrap"
+                >
+                  Baja
+                </button>
+              </div>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+
+      tbody.querySelectorAll('.btn-edit-book').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = (btn as HTMLElement).dataset.editBook;
+          const book = allBooks.find((b) => b.id === id);
+          if (!book) return;
+          openBookModal(book);
+        });
+      });
+
+      tbody.querySelectorAll('.btn-del-book').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = (btn as HTMLElement).dataset.delBook;
+          if (!id) return;
+          await BooksAPI.remove(id);
+          showToast({
+            type: 'info',
+            title: 'Obra retirada',
+            message: 'El registro bibliográfico fue eliminado del catálogo.',
+          });
+          await loadAdminDashboard();
+        });
+      });
+    }
+
+    function openBookModal(book?: BookDTO) {
+      const modal = document.getElementById('modal-book-crud');
+      const titleEl = document.getElementById('modal-book-title');
+      (document.getElementById('book-crud-id') as HTMLInputElement).value = book?.id || '';
+      (document.getElementById('book-title') as HTMLInputElement).value = book?.title || '';
+      (document.getElementById('book-author') as HTMLInputElement).value = book?.author || '';
+      (document.getElementById('book-category') as HTMLInputElement).value = book?.category || '';
+      (document.getElementById('book-isbn') as HTMLInputElement).value = book?.isbn || '';
+      (document.getElementById('book-total-stock') as HTMLInputElement).value = String(book?.totalStock ?? 1);
+      (document.getElementById('book-cover') as HTMLInputElement).value = book?.coverImage || '';
+      (document.getElementById('book-description') as HTMLTextAreaElement).value = book?.description || '';
+
+      if (titleEl) {
+        titleEl.textContent = book ? `Editar Ficha: ${book.title}` : 'Catalogar Nueva Obra';
+      }
+      lockBodyScroll();
+      modal?.classList.remove('hidden');
+    }
+
+    function closeBookModal() {
+      const modal = document.getElementById('modal-book-crud');
+      modal?.classList.add('hidden');
+      unlockBodyScroll();
+    }
+
+    async function loadAdminDashboard() {
+      const user = getStoredUser();
+      const guardEl = document.getElementById('admin-access-guard');
+      const contentEl = document.getElementById('admin-dashboard-content');
+
+      if (!user || user.role !== 'admin') {
+        guardEl?.classList.remove('hidden');
+        contentEl?.classList.add('hidden');
+        return;
+      }
+
+      guardEl?.classList.add('hidden');
+      contentEl?.classList.remove('hidden');
+
+      const [dashboardData, loansList, booksRes, usersList] = await Promise.all([
+        AdminAPI.getDashboard(),
+        AdminAPI.getLoans(),
+        BooksAPI.list({ limit: 100 }),
+        AdminAPI.getUsers(),
+      ]);
+
+      allAdminLoans = loansList;
+      allBooks = booksRes.books;
+      allUsers = usersList;
+
+      const m = dashboardData.metrics || {};
+      const setTxt = (id: string, val: string | number) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(val);
+      };
+
+      setTxt('kpi-active-loans', m.totalActiveLoans ?? 0);
+      setTxt('kpi-requested-loans', m.totalRequestedLoans ?? 0);
+      setTxt('kpi-overdue-loans', m.totalOverdueLoans ?? 0);
+      setTxt('kpi-sanctioned-users', m.sanctionedUsersCount ?? 0);
+      setTxt(
+        'kpi-stock-copies',
+        `${m.availablePhysicalCopies ?? 0} / ${m.totalPhysicalCopies ?? 0}`
+      );
+
+      renderAdminLoansTable();
+      renderOverdueUsers(dashboardData.overdueUsers || []);
+      renderPopularBooks(dashboardData.popularBooks || []);
+      renderInventoryTable();
+
+      const userSelect = document.getElementById('manual-user-select');
+      const bookSelect = document.getElementById('manual-book-select');
+      if (userSelect) {
+        userSelect.innerHTML = allUsers
+          .filter((u) => u.role === 'student')
+          .map(
+            (u) =>
+              `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)} (${escapeHtml(u.email)})${
+                u.isSanctioned ? ' [EN MORA]' : ''
+              }</option>`
+          )
+          .join('');
+      }
+      if (bookSelect) {
+        bookSelect.innerHTML = allBooks
+          .map(
+            (b) =>
+              `<option value="${escapeHtml(b.id)}">${escapeHtml(b.title)} - Stock: ${b.availableStock}/${b.totalStock}</option>`
+          )
+          .join('');
+      }
+
+      // Rellenar datos de perfil y credenciales del administrador (Pestaña 5)
+      const avatarEl = document.getElementById('admin-profile-avatar');
+      const displayNameEl = document.getElementById('admin-profile-display-name');
+      const displayEmailEl = document.getElementById('admin-profile-display-email');
+      const displayDateEl = document.getElementById('admin-profile-display-date');
+      const nameInput = document.getElementById('admin-name') as HTMLInputElement | null;
+      const emailInput = document.getElementById('admin-email') as HTMLInputElement | null;
+
+      if (avatarEl) avatarEl.textContent = (user.name || 'A').charAt(0).toUpperCase();
+      if (displayNameEl) displayNameEl.textContent = user.name;
+      if (displayEmailEl) displayEmailEl.textContent = user.email;
+      if (displayDateEl) displayDateEl.textContent = formatDate(user.createdAt);
+      if (nameInput) nameInput.value = user.name;
+      if (emailInput) emailInput.value = user.email;
+    }
+
+    document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = (btn as HTMLElement).dataset.adminTab || 'loans';
+        switchTab(tab);
+      });
+    });
+
+    document.getElementById('admin-loan-status-filter')?.addEventListener('change', () => {
+      renderAdminLoansTable();
+    });
+
+    document.getElementById('btn-sync-sanctions')?.addEventListener('click', async () => {
+      const res = await AdminAPI.syncSanctions();
+      showToast({
+        type: 'success',
+        title: 'Mora sincronizada',
+        message: res.message,
+      });
+      await loadAdminDashboard();
+    });
+
+    const manualModal = document.getElementById('modal-manual-loan');
+    const closeManualModal = () => {
+      manualModal?.classList.add('hidden');
+      unlockBodyScroll();
+    };
+
+    document.getElementById('btn-open-manual-loan')?.addEventListener('click', () => {
+      lockBodyScroll();
+      manualModal?.classList.remove('hidden');
+    });
+    document.getElementById('close-manual-loan')?.addEventListener('click', closeManualModal);
+    document.getElementById('cancel-manual-loan')?.addEventListener('click', closeManualModal);
+    manualModal?.addEventListener('click', (e) => {
+      if (e.target === manualModal) {
+        closeManualModal();
+      }
+    });
+
+    document.getElementById('form-manual-loan')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const userId = (document.getElementById('manual-user-select') as HTMLSelectElement).value;
+      const bookId = (document.getElementById('manual-book-select') as HTMLSelectElement).value;
+      const loanPeriodDays = Number(
+        (document.getElementById('manual-period-select') as HTMLSelectElement).value || 14
+      ) as 7 | 14;
+
+      const res = await AdminAPI.createManualLoan({ userId, bookId, loanPeriodDays });
+      showToast({
+        type: 'success',
+        title: 'Préstamo registrado',
+        message: res.message,
+      });
+      closeManualModal();
+      await loadAdminDashboard();
+    });
+
+    const bookModal = document.getElementById('modal-book-crud');
+    document.getElementById('btn-open-create-book')?.addEventListener('click', () => openBookModal());
+    document.getElementById('btn-open-create-book-2')?.addEventListener('click', () => openBookModal());
+    document.getElementById('close-book-modal')?.addEventListener('click', closeBookModal);
+    document.getElementById('cancel-book-modal')?.addEventListener('click', closeBookModal);
+    bookModal?.addEventListener('click', (e) => {
+      if (e.target === bookModal) {
+        closeBookModal();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeBookModal();
+        closeManualModal();
+      }
+    });
+
+    document.getElementById('form-book-crud')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = (document.getElementById('book-crud-id') as HTMLInputElement).value;
+      const payload = {
+        title: (document.getElementById('book-title') as HTMLInputElement).value.trim(),
+        author: (document.getElementById('book-author') as HTMLInputElement).value.trim(),
+        category: (document.getElementById('book-category') as HTMLInputElement).value.trim(),
+        isbn: (document.getElementById('book-isbn') as HTMLInputElement).value.trim(),
+        totalStock: Number((document.getElementById('book-total-stock') as HTMLInputElement).value),
+        coverImage: (document.getElementById('book-cover') as HTMLInputElement).value.trim(),
+        description: (document.getElementById('book-description') as HTMLTextAreaElement).value.trim(),
+      };
+
+      if (id) {
+        await BooksAPI.update(id, payload);
+        showToast({
+          type: 'success',
+          title: 'Ficha actualizada',
+          message: 'Los cambios de catálogo se guardaron correctamente.',
+        });
+      } else {
+        await BooksAPI.create(payload);
+        showToast({
+          type: 'success',
+          title: 'Obra catalogada',
+          message: 'El ejemplar fue incorporado al catálogo general.',
+        });
+      }
+
+      closeBookModal();
+      await loadAdminDashboard();
+    });
+
+    document.getElementById('admin-profile-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('admin-name') as HTMLInputElement | null;
+      const emailInput = document.getElementById('admin-email') as HTMLInputElement | null;
+      const currPassInput = document.getElementById('admin-curr-pass') as HTMLInputElement | null;
+      const newPassInput = document.getElementById('admin-new-pass') as HTMLInputElement | null;
+      const saveBtn = document.getElementById('btn-save-admin-profile') as HTMLButtonElement | null;
+
+      if (!nameInput || !emailInput || !saveBtn) return;
+
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const currentPassword = currPassInput?.value || undefined;
+      const newPassword = newPassInput?.value || undefined;
+
+      const originalText = saveBtn.textContent;
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Guardando...';
+
+      try {
+        const res = await AuthAPI.updateProfile({
+          name,
+          email,
+          currentPassword,
+          newPassword,
+        });
+
+        if (currPassInput) currPassInput.value = '';
+        if (newPassInput) newPassInput.value = '';
+
+        const avatarEl = document.getElementById('admin-profile-avatar');
+        const displayNameEl = document.getElementById('admin-profile-display-name');
+        const displayEmailEl = document.getElementById('admin-profile-display-email');
+        if (avatarEl) avatarEl.textContent = (res.user.name || 'A').charAt(0).toUpperCase();
+        if (displayNameEl) displayNameEl.textContent = res.user.name;
+        if (displayEmailEl) displayEmailEl.textContent = res.user.email;
+
+        showToast({
+          type: 'success',
+          title: 'Perfil de Administrador actualizado',
+          message: res.message,
+        });
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = originalText;
+      }
+    });
+
+    loadAdminDashboard();
+  </script>
+</MainLayout>

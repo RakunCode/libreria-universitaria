@@ -1,0 +1,672 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeNav?: 'catalogo' | 'prestamos' | 'wishlist' | 'perfil' | 'admin' | 'auth';
+}
+
+const {
+  title = 'Biblioteca Central - Universidad de Las Tunas',
+  description = 'Fondo bibliográfico universitario, registro de préstamos, renovaciones y catálogo documental.',
+  activeNav = 'catalogo',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Montserrat:wght@700;800;900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-[100dvh] flex flex-col bg-[#ffffff] text-[#333333] selection:bg-[#fa6400] selection:text-[#ffffff] overflow-x-clip">
+    <!-- Aviso Institucional de Sanción por Mora -->
+    <div
+      id="global-sanction-banner"
+      class="hidden bg-[#000000] text-[#ffffff] border-b-2 border-[#fa6400] w-full max-w-full"
+    >
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 text-xs">
+        <div class="flex items-start sm:items-center gap-2.5 min-w-0">
+          <span class="font-fort uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#fa6400] text-[#ffffff] text-[10px] font-bold shrink-0">
+            AVISO DE CIRCULACIÓN
+          </span>
+          <div class="min-w-0 break-words">
+            <strong class="font-fort font-bold uppercase tracking-tight mr-1.5 text-[#ffffff]">Cuenta con restricción por mora -</strong>
+            <span id="global-sanction-reason" class="text-[#f6f6f6]">
+              Registra al menos un ejemplar con plazo vencido. Las nuevas solicitudes y renovaciones permanecen suspendidas hasta su devolución en sala.
+            </span>
+          </div>
+        </div>
+        <a
+          href="/mis-prestamos?status=overdue"
+          class="shrink-0 font-fort text-[11px] font-bold uppercase tracking-tight px-3.5 py-1 rounded-full bg-[#fa6400] text-[#ffffff] hover:bg-[#ffffff] hover:text-[#000000] transition duration-200 ease"
+        >
+          Revisar ejemplares vencidos
+        </a>
+      </div>
+    </div>
+
+    <!-- Cabecera Editorial Estilo Penguin Random House -->
+    <header class="sticky top-0 z-40 w-full max-w-full bg-[#ffffff]/95 backdrop-blur-md border-b border-[#e5e5e5] shadow-[0_3px_6px_rgba(0,0,0,0.08)]">
+      <!-- Franja superior editorial en negro (#000000) -->
+      <div class="bg-[#000000] text-[#ffffff] w-full">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-8 flex items-center justify-between gap-2 text-[11px] font-fort">
+          <span class="truncate font-bold tracking-tight text-[#ffffff]">
+            <span class="text-[#fa6400] mr-1.5">-</span>UNIVERSIDAD DE LAS TUNAS - CATÁLOGO EDITORIAL Y BIBLIOGRÁFICO
+          </span>
+          <span class="hidden md:inline text-[#808080] font-mono text-[10px] uppercase tracking-wider shrink-0">
+            ACERVO Y CIRCULACIÓN
+          </span>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full">
+        <div class="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4 w-full min-w-0">
+          <!-- Identidad Editorial -->
+          <a href="/" id="nav-brand-logo" class="flex items-center gap-2.5 sm:gap-3.5 group min-w-0 shrink">
+            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-[#fa6400] text-[#ffffff] flex items-center justify-center font-fort font-black text-sm sm:text-base tracking-tight shrink-0 shadow-[0_3px_6px_rgba(0,0,0,0.16)] group-hover:bg-[#000000] transition duration-200 ease">
+              ULT
+            </div>
+            <div class="min-w-0">
+              <span class="font-fort font-black text-base sm:text-xl tracking-tight text-[#000000] block leading-tight truncate">
+                Biblioteca Universitaria
+              </span>
+              <span class="font-fort-book text-[11px] text-[#808080] hidden sm:block truncate">
+                Ediciones y Fondo Documental - Las Tunas
+              </span>
+            </div>
+          </a>
+
+          <!-- Navegación Principal Desktop (xl+) -->
+          <nav class="hidden xl:flex items-center gap-1.5 shrink-0" id="main-desktop-nav">
+            <a
+              href="/"
+              id="nav-link-catalogo"
+              class={`px-4 py-2 rounded-full text-xs font-fort font-bold tracking-tight uppercase transition duration-200 ease flex items-center gap-1.5 ${
+                activeNav === 'catalogo'
+                  ? 'bg-[#000000] text-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)]'
+                  : 'text-[#333333] hover:bg-[#f6f6f6] hover:text-[#fa6400]'
+              }`}
+            >
+              <span>Catálogo</span>
+            </a>
+
+            <a
+              href="/mis-prestamos"
+              id="nav-link-prestamos"
+              class={`px-4 py-2 rounded-full text-xs font-fort font-bold tracking-tight uppercase transition duration-200 ease flex items-center gap-1.5 ${
+                activeNav === 'prestamos'
+                  ? 'bg-[#000000] text-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)]'
+                  : 'text-[#333333] hover:bg-[#f6f6f6] hover:text-[#fa6400]'
+              }`}
+            >
+              <span>Mis Préstamos</span>
+              <span
+                id="nav-loans-badge"
+                class="hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-full bg-[#fa6400] text-[#ffffff]"
+              >
+                0/3
+              </span>
+            </a>
+
+            <a
+              href="/lista-de-deseos"
+              id="nav-link-wishlist"
+              class={`px-4 py-2 rounded-full text-xs font-fort font-bold tracking-tight uppercase transition duration-200 ease flex items-center gap-1.5 ${
+                activeNav === 'wishlist'
+                  ? 'bg-[#000000] text-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)]'
+                  : 'text-[#333333] hover:bg-[#f6f6f6] hover:text-[#fa6400]'
+              }`}
+            >
+              <span>Lista de Deseos</span>
+              <span
+                id="nav-wishlist-badge"
+                class="hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-full bg-[#fa6400] text-[#ffffff]"
+              >
+                0
+              </span>
+            </a>
+
+            <a
+              href="/perfil"
+              id="nav-link-perfil"
+              class={`hidden px-4 py-2 rounded-full text-xs font-fort font-bold tracking-tight uppercase transition duration-200 ease items-center gap-1.5 ${
+                activeNav === 'perfil'
+                  ? 'bg-[#000000] text-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)]'
+                  : 'text-[#333333] hover:bg-[#f6f6f6] hover:text-[#fa6400]'
+              }`}
+            >
+              <span>Mi Perfil</span>
+            </a>
+
+            <a
+              href="/admin"
+              id="nav-link-admin"
+              class={`hidden px-4 py-2 rounded-full text-xs font-fort font-bold tracking-tight uppercase transition duration-200 ease items-center gap-1.5 border ${
+                activeNav === 'admin'
+                  ? 'bg-[#fa6400] text-[#ffffff] border-[#fa6400] shadow-[0_3px_6px_rgba(0,0,0,0.16)]'
+                  : 'bg-[#f6f6f6] text-[#000000] border-[#000000] hover:bg-[#fa6400] hover:text-[#ffffff] hover:border-[#fa6400]'
+              }`}
+            >
+              <span>Administración</span>
+            </a>
+          </nav>
+
+          <!-- Acciones de Sesión (Ajustadas para no desbordar jamás en ningún navegador o móvil) -->
+          <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <!-- Vista Invitado -->
+            <div id="nav-guest-actions" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <a
+                href="/login"
+                class="px-3 sm:px-4 py-2 text-xs font-fort font-bold uppercase tracking-tight text-[#333333] bg-[#f6f6f6] hover:bg-[#000000] hover:text-[#ffffff] rounded-full transition duration-200 ease whitespace-nowrap"
+              >
+                Acceder
+              </a>
+              <a
+                href="/registro"
+                class="px-3.5 sm:px-5 py-2 text-xs font-fort font-bold uppercase tracking-tight bg-[#fa6400] hover:bg-[#000000] text-[#ffffff] rounded-full shadow-[0_3px_6px_rgba(0,0,0,0.16)] transition duration-200 ease whitespace-nowrap"
+              >
+                Registrarse
+              </a>
+            </div>
+
+            <!-- Vista Usuario Autenticado -->
+            <div id="nav-user-actions" class="hidden items-center gap-1.5 sm:gap-2 shrink-0">
+              <a
+                href="/perfil"
+                id="nav-user-profile-link"
+                title="Ver y actualizar mi perfil"
+                class="flex items-center gap-2 bg-[#f6f6f6] hover:bg-[#e5e5e5] border border-[#e5e5e5] rounded-full p-1 sm:pr-3.5 sm:py-1 transition duration-200 ease max-w-[40px] sm:max-w-[210px] md:max-w-[240px] shrink-0"
+              >
+                <div
+                  id="nav-user-avatar"
+                  class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#000000] text-[#ffffff] font-fort font-black text-xs flex items-center justify-center shrink-0"
+                >
+                  U
+                </div>
+                <div class="text-left hidden sm:block min-w-0">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span id="nav-user-name" class="text-xs font-fort font-bold text-[#000000] truncate max-w-[90px] md:max-w-[115px]">
+                    </span>
+                    <span
+                      id="nav-user-role-badge"
+                      class="text-[9px] font-fort font-bold uppercase px-1.5 py-0.5 rounded bg-[#000000] text-[#ffffff] shrink-0"
+                    >
+                      Estudiante
+                    </span>
+                    <span
+                      id="nav-user-sanction-pill"
+                      class="hidden text-[9px] font-fort font-bold uppercase px-1.5 py-0.5 rounded bg-[#fa6400] text-[#ffffff] shrink-0"
+                      title="Cuenta con restricción activa por ejemplar vencido"
+                    >
+                      Mora
+                    </span>
+                  </div>
+                  <p id="nav-user-email" class="text-[10px] text-[#808080] truncate max-w-[150px] leading-tight">
+                  </p>
+                </div>
+              </a>
+
+              <button
+                id="btn-logout"
+                type="button"
+                title="Cerrar sesión"
+                class="px-3 sm:px-4 py-2 text-xs font-fort font-bold uppercase tracking-tight text-[#ffffff] bg-[#000000] hover:bg-[#fa6400] rounded-full shadow-[0_3px_6px_rgba(0,0,0,0.16)] transition duration-200 ease flex items-center justify-center shrink-0 whitespace-nowrap cursor-pointer"
+              >
+                <span>Salir</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra de Navegación Compacta (Móvil y Tablet < xl) -->
+        <div id="main-mobile-nav" class="flex xl:hidden items-center justify-start border-t border-[#e5e5e5] py-2.5 gap-2 overflow-x-auto no-scrollbar text-xs font-fort font-bold uppercase tracking-tight">
+          <a
+            href="/"
+            id="nav-mobile-catalogo"
+            class={`px-3.5 py-1.5 rounded-full shrink-0 transition duration-200 ease ${
+              activeNav === 'catalogo'
+                ? 'bg-[#fa6400] text-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)]'
+                : 'text-[#333333] bg-[#f6f6f6] hover:bg-[#000000] hover:text-[#ffffff]'
+            }`}
+          >
+            Catálogo
+          </a>
+          <a
+            href="/mis-prestamos"
+            id="nav-mobile-prestamos"
+            class={`px-3.5 py-1.5 rounded-full shrink-0 transition duration-200 ease ${
+              activeNav === 'prestamos'
+                ? 'bg-[#fa6400] text-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)]'
+                : 'text-[#333333] bg-[#f6f6f6] hover:bg-[#000000] hover:text-[#ffffff]'
+            }`}
+          >
+            Préstamos
+          </a>
+          <a
+            href="/lista-de-deseos"
+            id="nav-mobile-wishlist"
+            class={`px-3.5 py-1.5 rounded-full shrink-0 transition duration-200 ease ${
+              activeNav === 'wishlist'
+                ? 'bg-[#fa6400] text-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)]'
+                : 'text-[#333333] bg-[#f6f6f6] hover:bg-[#000000] hover:text-[#ffffff]'
+            }`}
+          >
+            Deseos
+          </a>
+          <a
+            href="/perfil"
+            id="nav-mobile-perfil"
+            class={`hidden px-3.5 py-1.5 rounded-full shrink-0 transition duration-200 ease ${
+              activeNav === 'perfil'
+                ? 'bg-[#fa6400] text-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)]'
+                : 'text-[#333333] bg-[#f6f6f6] hover:bg-[#000000] hover:text-[#ffffff]'
+            }`}
+          >
+            Mi Perfil
+          </a>
+          <a
+            href="/admin"
+            id="nav-mobile-admin"
+            class={`hidden px-3.5 py-1.5 rounded-full shrink-0 transition duration-200 ease border ${
+              activeNav === 'admin'
+                ? 'bg-[#000000] text-[#ffffff] border-[#000000] shadow-[0_3px_6px_rgba(0,0,0,0.16)]'
+                : 'text-[#000000] border-[#000000] bg-[#ffffff] hover:bg-[#fa6400] hover:text-[#ffffff] hover:border-[#fa6400]'
+            }`}
+          >
+            Admin
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 relative z-10 w-full max-w-full overflow-x-clip">
+      <slot />
+    </main>
+
+    <!-- Contenedor Global de Notificaciones -->
+    <div
+      id="toast-container"
+      aria-live="polite"
+      class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-3 sm:max-w-md w-auto pointer-events-none"
+    ></div>
+
+    <!-- Pie de Página Editorial (Surface #000000, Contraste Naranja/Negro/Blanco) -->
+    <footer class="bg-[#000000] text-[#ffffff] border-t-4 border-[#fa6400] mt-20 relative z-10 w-full max-w-full">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-10 items-start pb-12 border-b border-[#333333]">
+          <div class="md:col-span-6 space-y-4">
+            <div class="flex items-center gap-3.5">
+              <div class="w-10 h-10 rounded-md bg-[#fa6400] text-[#ffffff] flex items-center justify-center font-fort font-black text-sm shrink-0">
+                ULT
+              </div>
+              <span class="font-fort font-black text-[#ffffff] text-xl tracking-tight">
+                Biblioteca Central - Universidad de Las Tunas
+              </span>
+            </div>
+            <p class="font-shift text-lg text-[#f6f6f6] leading-snug max-w-lg">
+              Colección académica, investigación científica y fondo editorial universitario abierto a la comunidad.
+            </p>
+            <p class="font-fort-book text-sm text-[#808080] leading-relaxed max-w-md">
+              Sistema automatizado de catalogación documental, circulación de ejemplares, control de préstamos externos y registro de lecturas.
+            </p>
+          </div>
+
+          <div class="md:col-span-6 space-y-3">
+            <h3 class="font-fort text-xs font-bold text-[#fa6400] uppercase tracking-wider">
+              Normativa de Circulación y Préstamo
+            </h3>
+            <ul class="space-y-2 text-[#f6f6f6] font-fort-book text-sm">
+              <li>- Límite de hasta <strong class="text-[#ffffff] font-bold">3 préstamos simultáneos</strong> por lector.</li>
+              <li>- Asignación máxima de <strong class="text-[#ffffff] font-bold">1 ejemplar por título</strong> en circulación.</li>
+              <li>- Derecho a <strong class="text-[#ffffff] font-bold">1 prórroga en línea</strong> antes de la fecha de vencimiento.</li>
+              <li>- Suspensión preventiva automática ante retrasos y reactivación inmediata al devolver.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-fort text-[#808080]">
+          <p class="text-[#ffffff] font-bold tracking-tight uppercase">
+            Universidad de Las Tunas 2026
+          </p>
+          <p class="text-xs text-[#808080] text-center sm:text-right">
+            Dirección de Información Científico-Técnica y Bibliotecas
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Script Global: Sincronización de Sesión + Notificaciones -->
+    <script>
+      import {
+        AuthAPI,
+        getStoredUser,
+        getStoredWishlistIds,
+        getStoredActiveLoanBookIds,
+        escapeHtml,
+        showToast,
+        type ToastOptions,
+        type UserDTO,
+      } from '../lib/api';
+
+      function updateNavbarUI(
+        user: UserDTO | null,
+        wishlistIds: string[] = [],
+        activeLoanIds: string[] = []
+      ) {
+        const brandLogo = document.getElementById('nav-brand-logo') as HTMLAnchorElement | null;
+        const catalogoLink = document.getElementById('nav-link-catalogo');
+        const prestamosLink = document.getElementById('nav-link-prestamos');
+        const wishlistLink = document.getElementById('nav-link-wishlist');
+        const perfilLink = document.getElementById('nav-link-perfil');
+        const adminLink = document.getElementById('nav-link-admin');
+        const guestActions = document.getElementById('nav-guest-actions');
+        const userActions = document.getElementById('nav-user-actions');
+        const userProfileLink = document.getElementById('nav-user-profile-link') as HTMLAnchorElement | null;
+        const mobileNav = document.getElementById('main-mobile-nav');
+        const mobileCatalogo = document.getElementById('nav-mobile-catalogo');
+        const mobilePrestamos = document.getElementById('nav-mobile-prestamos');
+        const mobileWishlist = document.getElementById('nav-mobile-wishlist');
+        const mobilePerfil = document.getElementById('nav-mobile-perfil');
+        const mobileAdmin = document.getElementById('nav-mobile-admin');
+        const sanctionBanner = document.getElementById('global-sanction-banner');
+        const sanctionReasonEl = document.getElementById('global-sanction-reason');
+        const wishlistBadge = document.getElementById('nav-wishlist-badge');
+        const loansBadge = document.getElementById('nav-loans-badge');
+
+        if (!user) {
+          if (brandLogo) brandLogo.href = '/';
+          guestActions?.classList.remove('hidden');
+          guestActions?.classList.add('flex');
+          userActions?.classList.add('hidden');
+          userActions?.classList.remove('flex');
+
+          catalogoLink?.classList.remove('hidden');
+          catalogoLink?.classList.add('flex');
+          prestamosLink?.classList.add('hidden');
+          prestamosLink?.classList.remove('flex');
+          wishlistLink?.classList.add('hidden');
+          wishlistLink?.classList.remove('flex');
+          perfilLink?.classList.add('hidden');
+          perfilLink?.classList.remove('flex');
+          adminLink?.classList.add('hidden');
+          adminLink?.classList.remove('flex');
+
+          mobileNav?.classList.remove('hidden');
+          mobileNav?.classList.add('flex');
+          mobileCatalogo?.classList.remove('hidden');
+          mobilePrestamos?.classList.add('hidden');
+          mobileWishlist?.classList.add('hidden');
+          mobilePerfil?.classList.add('hidden');
+          mobileAdmin?.classList.add('hidden');
+
+          sanctionBanner?.classList.add('hidden');
+          wishlistBadge?.classList.add('hidden');
+          loansBadge?.classList.add('hidden');
+          return;
+        }
+
+        guestActions?.classList.add('hidden');
+        guestActions?.classList.remove('flex');
+        userActions?.classList.remove('hidden');
+        userActions?.classList.add('flex');
+
+        const nameEl = document.getElementById('nav-user-name');
+        const emailEl = document.getElementById('nav-user-email');
+        const avatarEl = document.getElementById('nav-user-avatar');
+        const roleBadgeEl = document.getElementById('nav-user-role-badge');
+        const sanctionPillEl = document.getElementById('nav-user-sanction-pill');
+
+        if (nameEl) nameEl.textContent = user.name;
+        if (emailEl) emailEl.textContent = user.email;
+        if (avatarEl) avatarEl.textContent = (user.name || 'U').charAt(0).toUpperCase();
+
+        if (user.role === 'admin') {
+          // Una cuenta admin no tendrá ni mi perfil ni catálogo ni demás.
+          // No habrá a dónde cambiar porque su rol es únicamente ese.
+          if (brandLogo) brandLogo.href = '/admin';
+
+          catalogoLink?.classList.add('hidden');
+          catalogoLink?.classList.remove('flex');
+          prestamosLink?.classList.add('hidden');
+          prestamosLink?.classList.remove('flex');
+          wishlistLink?.classList.add('hidden');
+          wishlistLink?.classList.remove('flex');
+          perfilLink?.classList.add('hidden');
+          perfilLink?.classList.remove('flex');
+          adminLink?.classList.remove('hidden');
+          adminLink?.classList.add('flex');
+
+          // Ocultar barra de navegación móvil ya que no hay otras pestañas a donde cambiar
+          mobileNav?.classList.add('hidden');
+          mobileNav?.classList.remove('flex');
+
+          if (userProfileLink) {
+            userProfileLink.href = '/admin';
+            userProfileLink.title = 'Panel de Administración y Mi Perfil';
+            userProfileLink.onclick = (e) => {
+              if (window.location.pathname.startsWith('/admin')) {
+                e.preventDefault();
+                const profileTabBtn = document.querySelector('[data-admin-tab="profile"]') as HTMLElement | null;
+                profileTabBtn?.click();
+              }
+            };
+          }
+
+          if (roleBadgeEl) {
+            roleBadgeEl.textContent = 'Admin';
+            roleBadgeEl.className =
+              'text-[9px] font-fort font-bold uppercase px-1.5 py-0.5 rounded bg-[#fa6400] text-[#ffffff] shrink-0';
+          }
+
+          // Redirección inmediata si un admin está fuera del panel de administración
+          const curPath = window.location.pathname;
+          if (
+            curPath === '/' ||
+            curPath === '/perfil' ||
+            curPath === '/mis-prestamos' ||
+            curPath === '/lista-de-deseos' ||
+            curPath.startsWith('/libro')
+          ) {
+            window.location.replace('/admin');
+            return;
+          }
+        } else {
+          // Estudiante / Usuario normal
+          if (brandLogo) brandLogo.href = '/';
+
+          catalogoLink?.classList.remove('hidden');
+          catalogoLink?.classList.add('flex');
+          prestamosLink?.classList.remove('hidden');
+          prestamosLink?.classList.add('flex');
+          wishlistLink?.classList.remove('hidden');
+          wishlistLink?.classList.add('flex');
+          perfilLink?.classList.remove('hidden');
+          perfilLink?.classList.add('flex');
+          adminLink?.classList.add('hidden');
+          adminLink?.classList.remove('flex');
+
+          mobileNav?.classList.remove('hidden');
+          mobileNav?.classList.add('flex');
+          mobileCatalogo?.classList.remove('hidden');
+          mobilePrestamos?.classList.remove('hidden');
+          mobileWishlist?.classList.remove('hidden');
+          mobilePerfil?.classList.remove('hidden');
+          mobileAdmin?.classList.add('hidden');
+
+          if (userProfileLink) {
+            userProfileLink.href = '/perfil';
+            userProfileLink.title = 'Ver y actualizar mi perfil';
+            userProfileLink.onclick = null;
+          }
+
+          if (roleBadgeEl) {
+            roleBadgeEl.textContent = 'Estudiante';
+            roleBadgeEl.className =
+              'text-[9px] font-fort font-bold uppercase px-1.5 py-0.5 rounded bg-[#000000] text-[#ffffff] shrink-0';
+          }
+        }
+
+        if (user.isSanctioned) {
+          sanctionPillEl?.classList.remove('hidden');
+          sanctionBanner?.classList.remove('hidden');
+          if (sanctionReasonEl && user.sanctionReason) {
+            sanctionReasonEl.textContent = user.sanctionReason;
+          }
+        } else {
+          sanctionPillEl?.classList.add('hidden');
+          sanctionBanner?.classList.add('hidden');
+        }
+
+        if (wishlistBadge) {
+          if (wishlistIds.length > 0) {
+            wishlistBadge.textContent = String(wishlistIds.length);
+            wishlistBadge.classList.remove('hidden');
+          } else {
+            wishlistBadge.classList.add('hidden');
+          }
+        }
+
+        if (loansBadge) {
+          const count = user.activeLoansCount ?? activeLoanIds.length;
+          loansBadge.textContent = `${count}/3`;
+          loansBadge.classList.remove('hidden');
+        }
+      }
+
+      function renderToast(options: ToastOptions) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const toastEl = document.createElement('div');
+        const stylesByType = {
+          success: {
+            accentBar: 'bg-[#000000]',
+            badge: 'bg-[#000000] text-[#ffffff]',
+          },
+          error: {
+            accentBar: 'bg-[#fa6400]',
+            badge: 'bg-[#fa6400] text-[#ffffff]',
+          },
+          warning: {
+            accentBar: 'bg-[#fa6400]',
+            badge: 'bg-[#fa6400] text-[#ffffff]',
+          },
+          info: {
+            accentBar: 'bg-[#000000]',
+            badge: 'bg-[#f6f6f6] text-[#333333] border border-[#e5e5e5]',
+          },
+        };
+
+        const st = stylesByType[options.type] || stylesByType.info;
+
+        let detailsHtml = '';
+        if (options.details && options.details.length > 0) {
+          detailsHtml = `
+            <ul class="mt-2.5 pt-2.5 border-t border-[#e5e5e5] space-y-1 text-xs text-[#333333] font-fort-book">
+              ${options.details
+                .map(
+                  (d) =>
+                    `<li class="flex items-start gap-1.5">
+                      <span class="text-[#fa6400] font-bold">-</span>
+                      <span>${d.field ? `<strong class="text-[#000000]">${escapeHtml(d.field)}:</strong> ` : ''}${escapeHtml(d.message)}</span>
+                    </li>`
+                )
+                .join('')}
+            </ul>
+          `;
+        }
+
+        const codeBadgeHtml = options.code
+          ? `<span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded ${st.badge}">${escapeHtml(options.code)}</span>`
+          : '';
+
+        toastEl.className = `pointer-events-auto toast-enter bg-[#ffffff] text-[#333333] border border-[#000000] rounded-md shadow-[6px_6px_20px_rgba(0,0,0,0.4)] flex overflow-hidden`;
+        toastEl.innerHTML = `
+          <div class="w-2 shrink-0 ${st.accentBar}"></div>
+          <div class="p-4 flex-1 flex items-start gap-3 min-w-0">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h4 class="text-xs font-fort font-bold uppercase tracking-tight text-[#000000]">${escapeHtml(options.title)}</h4>
+                ${codeBadgeHtml}
+              </div>
+              <p class="text-xs font-fort-book text-[#333333] mt-1 leading-relaxed break-words">${escapeHtml(options.message)}</p>
+              ${detailsHtml}
+            </div>
+            <button type="button" class="toast-close text-[#808080] hover:text-[#fa6400] p-1 font-fort font-bold text-xs cursor-pointer transition duration-200 ease shrink-0">
+              [X]
+            </button>
+          </div>
+        `;
+
+        const removeToast = () => {
+          toastEl.classList.remove('toast-enter');
+          toastEl.classList.add('toast-exit');
+          setTimeout(() => toastEl.remove(), 220);
+        };
+
+        toastEl.querySelector('.toast-close')?.addEventListener('click', removeToast);
+        container.appendChild(toastEl);
+
+        setTimeout(removeToast, options.durationMs || 5500);
+      }
+
+      window.addEventListener('biblio:toast', ((e: CustomEvent<ToastOptions>) => {
+        renderToast(e.detail);
+      }) as EventListener);
+
+      window.addEventListener('biblio:auth-change', ((
+        e: CustomEvent<{ user: UserDTO | null; wishlistBookIds: string[]; activeLoanBookIds: string[] }>
+      ) => {
+        updateNavbarUI(e.detail.user, e.detail.wishlistBookIds, e.detail.activeLoanBookIds);
+      }) as EventListener);
+
+      const initialUser = getStoredUser();
+      if (initialUser && initialUser.role === 'admin') {
+        const curPath = window.location.pathname;
+        if (
+          curPath === '/' ||
+          curPath === '/perfil' ||
+          curPath === '/mis-prestamos' ||
+          curPath === '/lista-de-deseos' ||
+          curPath.startsWith('/libro')
+        ) {
+          window.location.replace('/admin');
+        }
+      }
+      updateNavbarUI(initialUser, getStoredWishlistIds(), getStoredActiveLoanBookIds());
+
+      AuthAPI.fetchMe(true).catch(() => {});
+
+      document.getElementById('btn-logout')?.addEventListener('click', async () => {
+        await AuthAPI.logout();
+        showToast({
+          type: 'info',
+          title: 'Sesión finalizada',
+          message: 'Has cerrado sesión correctamente.',
+        });
+        if (
+          window.location.pathname.startsWith('/admin') ||
+          window.location.pathname.startsWith('/mis-prestamos') ||
+          window.location.pathname.startsWith('/lista-de-deseos') ||
+          window.location.pathname.startsWith('/perfil')
+        ) {
+          setTimeout(() => {
+            window.location.href = '/login';
+          }, 500);
+        }
+      });
+    </script>
+  </body>
+</html>

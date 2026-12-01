@@ -1,0 +1,301 @@
+@import "tailwindcss";
+@source "../";
+
+@layer base {
+  :root {
+    /* Penguin Random House — Paleta Base */
+    --prh-primary: #fa6400;
+    --prh-primary-hover: #e05800;
+    --prh-bg: #ffffff;
+    --prh-surface: #000000;
+    --prh-secondary: #f6f6f6;
+    --prh-text: #333333;
+    --prh-neutral: #808080;
+    --prh-border: #e5e5e5;
+    --prh-border-strong: #000000;
+
+    /* Tipografía Penguin Random House */
+    --font-fort: 'Fort', 'Montserrat', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-fort-book: 'Fort-Book', 'Fort', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-shift: 'Shift-Book', 'Shift', 'Newsreader', Georgia, 'Times New Roman', serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Sombras Penguin Random House */
+    --shadow-prh-md: 0 3px 6px rgba(0, 0, 0, 0.16);
+    --shadow-prh-lift: 6px 6px 20px rgba(0, 0, 0, 0.4);
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-fort-book);
+    background-color: var(--prh-bg);
+    color: var(--prh-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  body {
+    background-color: var(--prh-bg);
+    color: var(--prh-text);
+    font-family: var(--font-fort-book);
+    font-size: 0.9375rem; /* 15px (rango 13-16px Fort-Book) */
+    line-height: 1.6;
+    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    position: relative;
+  }
+
+  /* Títulos Fort (Black/Bold, sans custom, tracking apretado) */
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-fort,
+  .font-editorial {
+    font-family: var(--font-fort);
+    letter-spacing: -0.028em;
+    color: var(--prh-surface);
+  }
+
+  /* Apoyo Shift-Book (text-xl, headings editoriales 20-21px) */
+  .font-shift {
+    font-family: var(--font-shift);
+    font-size: 1.25rem; /* 20px */
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+
+  /* Cuerpo Fort-Book (13-16px) */
+  .font-fort-book {
+    font-family: var(--font-fort-book);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Skeleton Shimmer Editorial */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #f6f6f6 25%,
+    #eaeaea 50%,
+    #f6f6f6 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite linear;
+  border-radius: 6px;
+}
+
+/* Cards & Superficies Penguin Random House
+   Radios: rounded-md (6px) cards, Sombras: shadow-md rgba(0,0,0,0.16) 0 3px 6px,
+   hover-lift rgba(0,0,0,0.4) 6px 6px 20px, Motion: transition duration-200 ease */
+.archival-card,
+.prh-card {
+  background-color: var(--prh-bg);
+  border: 1px solid var(--prh-border);
+  border-radius: 6px;
+  box-shadow: var(--shadow-prh-md);
+  transition: transform 200ms ease,
+              box-shadow 200ms ease,
+              border-color 200ms ease,
+              background-color 200ms ease;
+}
+
+.archival-card-interactive:hover,
+.prh-card-interactive:hover {
+  border-color: var(--prh-surface);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-prh-lift);
+}
+
+.archival-panel,
+.prh-panel {
+  background-color: var(--prh-bg);
+  border: 1px solid var(--prh-border);
+  border-radius: 6px;
+  box-shadow: var(--shadow-prh-md);
+}
+
+/* CTAs Pill (rounded-full 100px) & Botones (rounded 4px) */
+.btn-editorial-primary,
+.btn-prh-primary {
+  background-color: var(--prh-primary);
+  color: #ffffff;
+  border: 1px solid var(--prh-primary);
+  border-radius: 100px;
+  font-family: var(--font-fort);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: var(--shadow-prh-md);
+  transition: all 200ms ease;
+}
+
+.btn-editorial-primary:hover:not(:disabled),
+.btn-prh-primary:hover:not(:disabled) {
+  background-color: var(--prh-surface);
+  border-color: var(--prh-surface);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-prh-lift);
+}
+
+.btn-editorial-primary:active:not(:disabled),
+.btn-prh-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-editorial-accent,
+.btn-prh-dark {
+  background-color: var(--prh-surface);
+  color: #ffffff;
+  border: 1px solid var(--prh-surface);
+  border-radius: 100px;
+  font-family: var(--font-fort);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: var(--shadow-prh-md);
+  transition: all 200ms ease;
+}
+
+.btn-editorial-accent:hover:not(:disabled),
+.btn-prh-dark:hover:not(:disabled) {
+  background-color: var(--prh-primary);
+  border-color: var(--prh-primary);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-prh-lift);
+}
+
+.btn-prh-secondary {
+  background-color: var(--prh-secondary);
+  color: var(--prh-text);
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  font-family: var(--font-fort);
+  font-weight: 700;
+  transition: all 200ms ease;
+}
+
+.btn-prh-secondary:hover:not(:disabled) {
+  background-color: var(--prh-surface);
+  color: #ffffff;
+  border-color: var(--prh-surface);
+}
+
+/* Inputs y controles base (rounded 4px) */
+.prh-input {
+  background-color: var(--prh-bg);
+  color: var(--prh-text);
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  font-family: var(--font-fort-book);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.prh-input:focus {
+  outline: none;
+  border-color: var(--prh-primary);
+  box-shadow: 0 0 0 3px rgba(250, 100, 0, 0.18);
+}
+
+/* Utilidad para ocultar barra de scroll horizontal en contenedores de pills manteniendo scroll táctil */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Toast animations */
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toastFadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.toast-enter {
+  animation: toastSlideIn 200ms ease forwards;
+}
+
+.toast-exit {
+  animation: toastFadeOut 200ms ease forwards;
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeInScale 200ms ease forwards;
+}
+
+/* Scrollbar Penguin Random House */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f6f6f6;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #808080;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #fa6400;
+}

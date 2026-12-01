@@ -1,0 +1,597 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+---
+
+<MainLayout
+  title="Catálogo Bibliográfico - Biblioteca Universidad de Las Tunas"
+  activeNav="catalogo"
+>
+  <!-- Hero Editorial Penguin Random House (Sección amplia py-16/py-20, fondo #f6f6f6, alto contraste) -->
+  <section class="border-b border-[#e5e5e5] bg-[#f6f6f6] py-12 sm:py-16 lg:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+        <div class="lg:col-span-8 space-y-5 min-w-0">
+          <div class="inline-flex items-center gap-2 font-fort text-xs uppercase tracking-wider text-[#fa6400] font-bold">
+            <span>- FONDO DOCUMENTAL - CONSULTA PÚBLICA Y CIRCULACIÓN</span>
+          </div>
+
+          <h1 class="font-fort text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[#000000] leading-[1.04]">
+            Acervo Bibliográfico <span class="text-[#fa6400]">Universitario</span>
+          </h1>
+
+          <p class="font-shift text-xl text-[#333333] max-w-2xl leading-snug">
+            Descubre obras fundamentales de ciencia, ingeniería, humanidades y literatura académica disponibles en nuestra colección.
+          </p>
+
+          <p class="font-fort-book text-sm sm:text-base text-[#808080] max-w-2xl leading-relaxed">
+            Consulta en tiempo real la disponibilidad física de tratados científicos, literatura técnica y textos de referencia académica. Solicita préstamos externos o registra reseñas de lectura.
+          </p>
+
+          <!-- Buscador Documental (Inputs rounded 4px + CTA pill rounded-full) -->
+          <div class="max-w-2xl pt-2">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 bg-[#ffffff] p-2 rounded-md border border-[#e5e5e5] shadow-[0_3px_6px_rgba(0,0,0,0.16)] focus-within:border-[#000000] transition duration-200 ease">
+              <div class="relative flex-1 flex items-center min-w-0">
+                <span class="pl-3 pr-2 font-fort font-bold text-xs text-[#fa6400] select-none shrink-0">BUSCAR /</span>
+                <input
+                  id="search-input"
+                  type="search"
+                  placeholder="Título, autor, materia o código ISBN..."
+                  class="w-full min-w-0 pr-3 py-2.5 bg-transparent text-[#333333] placeholder-[#808080] font-fort-book text-sm sm:text-base rounded focus:outline-none"
+                />
+              </div>
+              <button
+                id="btn-search"
+                type="button"
+                class="px-7 py-3 bg-[#fa6400] hover:bg-[#000000] text-[#ffffff] rounded-full font-fort text-xs uppercase tracking-tight font-bold shadow-[0_3px_6px_rgba(0,0,0,0.16)] transition duration-200 ease cursor-pointer shrink-0"
+              >
+                Consultar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Registro Estadístico en Vivo (Surface #000000 + Card #ffffff rounded-md shadow-md) -->
+        <div class="lg:col-span-4 min-w-0">
+          <div class="bg-[#ffffff] border border-[#e5e5e5] rounded-md shadow-[0_3px_6px_rgba(0,0,0,0.16)] overflow-hidden divide-y divide-[#e5e5e5]">
+            <div class="px-6 py-4 bg-[#000000] text-[#ffffff] flex items-center justify-between font-fort text-xs font-bold uppercase tracking-wider">
+              <span>Estado del Fondo</span>
+              <span class="text-[#fa6400]">Tiempo Real</span>
+            </div>
+            <div class="p-6 flex items-baseline justify-between gap-4">
+              <div class="min-w-0">
+                <span class="font-fort text-xs font-bold uppercase tracking-tight text-[#000000] block">Obras Catalogadas</span>
+                <span class="font-fort-book text-xs text-[#808080]">Títulos activos en base de datos</span>
+              </div>
+              <p id="stat-total-books" class="font-fort text-3xl sm:text-4xl font-black text-[#000000] tracking-tight shrink-0">-</p>
+            </div>
+            <div class="p-6 flex items-baseline justify-between gap-4">
+              <div class="min-w-0">
+                <span class="font-fort text-xs font-bold uppercase tracking-tight text-[#000000] block">Ejemplares Libres</span>
+                <span class="font-fort-book text-xs text-[#808080]">Copias disponibles en sala</span>
+              </div>
+              <p id="stat-available-copies" class="font-fort text-3xl sm:text-4xl font-black text-[#fa6400] tracking-tight shrink-0">-</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección Principal de Catálogo y Filtros (Espaciado amplio py-12 sm:py-16) -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10">
+    <!-- Panel de Filtros y Clasificación -->
+    <div class="bg-[#f6f6f6] border border-[#e5e5e5] rounded-md shadow-[0_3px_6px_rgba(0,0,0,0.16)] p-4 sm:p-6 space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 min-w-0">
+        <!-- Clasificación por Materia (CTAs pill rounded-full) -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 min-w-0" id="category-pills">
+          <button
+            type="button"
+            data-category=""
+            class="cat-pill px-4 py-2 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer shrink-0 bg-[#fa6400] text-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)]"
+          >
+            Todas las Materias
+          </button>
+        </div>
+
+        <!-- Controles de Disponibilidad y Orden (rounded 4px) -->
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div class="inline-flex flex-wrap border border-[#cccccc] bg-[#ffffff] rounded overflow-hidden font-fort text-xs font-bold uppercase tracking-tight">
+            <button
+              type="button"
+              data-availability="all"
+              class="avail-btn px-3 sm:px-3.5 py-2 transition duration-200 ease cursor-pointer bg-[#000000] text-[#ffffff]"
+            >
+              Todos
+            </button>
+            <button
+              type="button"
+              data-availability="available"
+              class="avail-btn px-3 sm:px-3.5 py-2 transition duration-200 ease cursor-pointer text-[#333333] hover:text-[#fa6400] border-l border-[#e5e5e5]"
+            >
+              - Disponibles
+            </button>
+            <button
+              type="button"
+              data-availability="out_of_stock"
+              class="avail-btn px-3 sm:px-3.5 py-2 transition duration-200 ease cursor-pointer text-[#333333] hover:text-[#fa6400] border-l border-[#e5e5e5]"
+            >
+              - Agotados
+            </button>
+          </div>
+
+          <select
+            id="sort-select"
+            aria-label="Ordenar libros"
+            class="px-3.5 py-2 bg-[#ffffff] border border-[#cccccc] rounded font-fort text-xs font-bold uppercase tracking-tight text-[#333333] focus:outline-none focus:border-[#fa6400] cursor-pointer transition duration-200 ease"
+          >
+            <option value="recent">Orden: Recientes</option>
+            <option value="rating">Orden: Valoración</option>
+            <option value="popular">Orden: Demanda</option>
+            <option value="title">Orden: Alfabético (A-Z)</option>
+          </select>
+
+          <button
+            id="btn-clear-filters"
+            type="button"
+            class="hidden px-4 py-2 rounded-full font-fort text-xs uppercase font-bold text-[#ffffff] bg-[#fa6400] hover:bg-[#000000] shadow-[0_3px_6px_rgba(0,0,0,0.16)] transition duration-200 ease cursor-pointer"
+          >
+            Restablecer
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-fort text-[#808080] pt-4 border-t border-[#e5e5e5]">
+        <span id="results-counter">Consultando catálogo...</span>
+        <span class="hidden sm:inline font-fort-book text-xs text-[#808080]">
+          Selecciona cualquier ficha para examinar su sinopsis y reseñas editoriales.
+        </span>
+      </div>
+    </div>
+
+    <!-- Skeletons -->
+    <div id="catalog-skeleton" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8">
+      {Array.from({ length: 8 }).map(() => (
+        <div class="archival-card p-5 space-y-4">
+          <div class="w-full h-60 skeleton-shimmer"></div>
+          <div class="space-y-2.5">
+            <div class="w-24 h-4 skeleton-shimmer"></div>
+            <div class="w-full h-5 skeleton-shimmer"></div>
+            <div class="w-2/3 h-4 skeleton-shimmer"></div>
+          </div>
+          <div class="pt-4 border-t border-[#e5e5e5] flex justify-between gap-2">
+            <div class="w-1/3 h-10 skeleton-shimmer"></div>
+            <div class="w-2/3 h-10 skeleton-shimmer"></div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Contenedor Real -->
+    <div
+      id="catalog-grid"
+      class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8"
+    ></div>
+
+    <!-- Estado Vacío -->
+    <div
+      id="catalog-empty"
+      class="hidden archival-panel p-10 sm:p-14 text-center max-w-lg mx-auto my-8"
+    >
+      <p class="font-fort text-xs font-bold uppercase tracking-wider text-[#fa6400] mb-2">Sin registros coincidentes</p>
+      <h3 class="font-fort text-2xl sm:text-3xl font-black text-[#000000] tracking-tight">No existen obras bajo este filtro</h3>
+      <p class="font-fort-book text-sm text-[#808080] mt-2 leading-relaxed">
+        Si el catálogo aún no tiene obras registradas o ningún título coincide con la búsqueda, prueba restableciendo los parámetros de consulta.
+      </p>
+      <button
+        id="btn-reset-empty"
+        type="button"
+        class="mt-6 px-7 py-3 btn-editorial-primary font-fort text-xs uppercase tracking-tight font-bold cursor-pointer"
+      >
+        Ver catálogo completo
+      </button>
+    </div>
+  </section>
+
+  <script>
+    import {
+      BooksAPI,
+      LoansAPI,
+      WishlistAPI,
+      AuthAPI,
+      getStoredUser,
+      getStoredWishlistIds,
+      getStoredActiveLoanBookIds,
+      escapeHtml,
+      showToast,
+      type BookDTO,
+    } from '../lib/api';
+
+    const initialUser = getStoredUser();
+    if (initialUser && initialUser.role === 'admin') {
+      window.location.replace('/admin');
+    }
+
+    let currentSearch = '';
+    let currentCategory = '';
+    let currentAvailability: 'all' | 'available' | 'out_of_stock' = 'all';
+    let currentSortBy: 'recent' | 'rating' | 'popular' | 'title' = 'recent';
+    let allCategoriesLoaded = false;
+
+    const skeletonEl = document.getElementById('catalog-skeleton');
+    const gridEl = document.getElementById('catalog-grid');
+    const emptyEl = document.getElementById('catalog-empty');
+    const counterEl = document.getElementById('results-counter');
+    const clearBtn = document.getElementById('btn-clear-filters');
+    const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
+    const sortSelect = document.getElementById('sort-select') as HTMLSelectElement | null;
+
+    function updateFilterUI() {
+      const hasFilters =
+        currentSearch !== '' ||
+        currentCategory !== '' ||
+        currentAvailability !== 'all' ||
+        currentSortBy !== 'recent';
+      if (hasFilters) {
+        clearBtn?.classList.remove('hidden');
+      } else {
+        clearBtn?.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.cat-pill').forEach((btn) => {
+        const cat = (btn as HTMLElement).dataset.category || '';
+        if (cat === currentCategory) {
+          btn.className =
+            'cat-pill px-4 py-2 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer shrink-0 bg-[#fa6400] text-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)]';
+        } else {
+          btn.className =
+            'cat-pill px-4 py-2 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer shrink-0 bg-[#ffffff] hover:bg-[#000000] text-[#333333] hover:text-[#ffffff] border border-[#e5e5e5]';
+        }
+      });
+
+      document.querySelectorAll('.avail-btn').forEach((btn) => {
+        const val = (btn as HTMLElement).dataset.availability || 'all';
+        const borderLeft = val === 'all' ? '' : 'border-l border-[#e5e5e5]';
+        if (val === currentAvailability) {
+          btn.className = `avail-btn px-3 sm:px-3.5 py-2 transition duration-200 ease cursor-pointer bg-[#000000] text-[#ffffff] font-bold ${borderLeft}`;
+        } else {
+          btn.className = `avail-btn px-3 sm:px-3.5 py-2 transition duration-200 ease cursor-pointer text-[#333333] hover:text-[#fa6400] ${borderLeft}`;
+        }
+      });
+    }
+
+    function renderCategoryPills(categories: string[]) {
+      if (allCategoriesLoaded || !categories || categories.length === 0) return;
+      const container = document.getElementById('category-pills');
+      if (!container) return;
+
+      allCategoriesLoaded = true;
+      const pillsHtml = [
+        `<button type="button" data-category="" class="cat-pill px-4 py-2 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer shrink-0 bg-[#fa6400] text-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)]">Todas las Materias</button>`,
+        ...categories.map(
+          (cat) =>
+            `<button type="button" data-category="${escapeHtml(cat)}" class="cat-pill px-4 py-2 rounded-full font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer shrink-0 bg-[#ffffff] hover:bg-[#000000] text-[#333333] hover:text-[#ffffff] border border-[#e5e5e5]">${escapeHtml(cat)}</button>`
+        ),
+      ].join('');
+
+      container.innerHTML = pillsHtml;
+      container.querySelectorAll('.cat-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentCategory = (btn as HTMLElement).dataset.category || '';
+          updateFilterUI();
+          loadBooks();
+        });
+      });
+    }
+
+    function renderBookCard(book: BookDTO, wishlistSet: Set<string>, activeLoanSet: Set<string>) {
+      const isAvailable = book.availableStock > 0;
+      const inWishlist = wishlistSet.has(book.id);
+      const alreadyLoaned = activeLoanSet.has(book.id);
+      const ratingNum = Number(book.averageRating || 0).toFixed(1);
+
+      const stockBadge = isAvailable
+        ? `<span class="inline-block px-2.5 py-1 rounded font-fort text-[10px] uppercase tracking-wider font-bold bg-[#000000] text-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)]">
+            DISPONIBLE - ${book.availableStock}/${book.totalStock}
+           </span>`
+        : `<span class="inline-block px-2.5 py-1 rounded font-fort text-[10px] uppercase tracking-wider font-bold bg-[#fa6400] text-[#ffffff] shadow-[0_3px_6px_rgba(0,0,0,0.16)]">
+            AGOTADO - 0/${book.totalStock}
+           </span>`;
+
+      let actionBtnHtml = '';
+      if (alreadyLoaned) {
+        actionBtnHtml = `
+          <a
+            href="/mis-prestamos"
+            class="flex-1 inline-flex items-center justify-center px-4 py-2.5 rounded-full bg-[#f6f6f6] text-[#000000] border border-[#000000] font-fort text-xs uppercase tracking-tight font-bold hover:bg-[#000000] hover:text-[#ffffff] transition duration-200 ease"
+          >
+            <span>En Préstamo</span>
+          </a>
+        `;
+      } else if (isAvailable) {
+        actionBtnHtml = `
+          <button
+            type="button"
+            data-loan-book-id="${escapeHtml(book.id)}"
+            data-loan-book-title="${escapeHtml(book.title)}"
+            class="btn-request-loan flex-1 inline-flex items-center justify-center px-4 py-2.5 btn-editorial-primary font-fort text-xs uppercase tracking-tight font-bold cursor-pointer"
+          >
+            <span>Solicitar</span>
+          </button>
+        `;
+      } else {
+        actionBtnHtml = `
+          <button
+            type="button"
+            data-wishlist-book-id="${escapeHtml(book.id)}"
+            class="btn-toggle-wishlist flex-1 inline-flex items-center justify-center px-4 py-2.5 rounded-full ${
+              inWishlist
+                ? 'bg-[#000000] text-[#ffffff] border border-[#000000]'
+                : 'bg-[#f6f6f6] hover:bg-[#fa6400] text-[#333333] hover:text-[#ffffff] border border-[#cccccc] hover:border-[#fa6400]'
+            } font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease cursor-pointer"
+          >
+            <span>${inWishlist ? 'En Deseos' : 'Guardar en Deseos'}</span>
+          </button>
+        `;
+      }
+
+      return `
+        <article class="animate-fade-in archival-card archival-card-interactive flex flex-col overflow-hidden group min-w-0">
+          <!-- Cabecera de Ficha Catalográfica -->
+          <div class="px-4 py-2.5 border-b border-[#e5e5e5] bg-[#f6f6f6] flex items-center justify-between gap-2 font-mono text-[10px] text-[#808080]">
+            <span class="truncate">ISBN ${escapeHtml(book.isbn)}</span>
+            <span class="shrink-0 font-bold text-[#333333]">${book.publishedYear ? escapeHtml(book.publishedYear) : 'S/F'}</span>
+          </div>
+
+          <!-- Imagen de Portada -->
+          <div class="relative h-60 bg-[#000000] overflow-hidden border-b border-[#e5e5e5]">
+            <img
+              src="${escapeHtml(book.coverImage)}"
+              alt="Portada de ${escapeHtml(book.title)}"
+              loading="lazy"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200 ease opacity-95"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#000000]/80 via-transparent to-transparent"></div>
+
+            <div class="absolute top-3 left-3">
+              ${stockBadge}
+            </div>
+
+            <button
+              type="button"
+              data-wishlist-book-id="${escapeHtml(book.id)}"
+              title="${inWishlist ? 'Quitar de Lista de Deseos' : 'Guardar en Lista de Deseos'}"
+              class="btn-toggle-wishlist absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center transition duration-200 ease cursor-pointer shadow-[0_3px_6px_rgba(0,0,0,0.16)] ${
+                inWishlist
+                  ? 'bg-[#fa6400] text-[#ffffff]'
+                  : 'bg-[#ffffff] text-[#000000] hover:bg-[#fa6400] hover:text-[#ffffff]'
+              }"
+            >
+              <svg class="w-4 h-4 ${inWishlist ? 'fill-current' : 'fill-none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+            </button>
+
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded font-fort text-[10px] font-bold uppercase tracking-wider bg-[#ffffff] text-[#000000] truncate max-w-[68%]">
+                ${escapeHtml(book.category)}
+              </span>
+              <span class="px-2.5 py-0.5 rounded font-mono text-[10px] font-bold bg-[#000000] text-[#fa6400] shrink-0">
+                ${ratingNum} (${book.reviewsCount || 0})
+              </span>
+            </div>
+          </div>
+
+          <!-- Cuerpo de Ficha -->
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <a href="/libro?id=${encodeURIComponent(book.id)}" class="block group-hover:text-[#fa6400] transition duration-200 ease">
+                <h2 class="font-shift font-bold text-[#000000] group-hover:text-[#fa6400] text-[20px] leading-snug line-clamp-2 transition duration-200 ease" title="${escapeHtml(book.title)}">
+                  ${escapeHtml(book.title)}
+                </h2>
+              </a>
+              <p class="font-fort text-xs font-bold uppercase tracking-tight text-[#808080] mt-1.5">${escapeHtml(book.author)}</p>
+              <p class="font-fort-book text-sm text-[#333333] mt-2.5 line-clamp-2 leading-relaxed">
+                ${escapeHtml(book.description)}
+              </p>
+            </div>
+
+            <div class="pt-4 border-t border-[#e5e5e5] flex items-center gap-2.5">
+              <a
+                href="/libro?id=${encodeURIComponent(book.id)}"
+                class="px-3.5 py-2.5 rounded bg-[#f6f6f6] hover:bg-[#000000] text-[#333333] hover:text-[#ffffff] border border-[#e5e5e5] hover:border-[#000000] font-fort text-xs uppercase tracking-tight font-bold transition duration-200 ease shrink-0"
+              >
+                Ficha
+              </a>
+              ${actionBtnHtml}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    async function loadBooks() {
+      skeletonEl?.classList.remove('hidden');
+      gridEl?.classList.add('hidden');
+      emptyEl?.classList.add('hidden');
+
+      try {
+        const { books, meta } = await BooksAPI.list({
+          search: currentSearch || undefined,
+          category: currentCategory || undefined,
+          availability: currentAvailability,
+          sortBy: currentSortBy,
+          limit: 50,
+        });
+
+        if (meta.categories && meta.categories.length > 0) {
+          renderCategoryPills(meta.categories);
+        } else if (!allCategoriesLoaded) {
+          const uniqueCats = Array.from(new Set(books.map((b) => b.category))).filter(Boolean);
+          renderCategoryPills(uniqueCats);
+        }
+
+        const totalBooksEl = document.getElementById('stat-total-books');
+        const availCopiesEl = document.getElementById('stat-available-copies');
+        if (totalBooksEl && !currentSearch && !currentCategory && currentAvailability === 'all') {
+          totalBooksEl.textContent = String(books.length);
+        }
+        if (availCopiesEl && !currentSearch && !currentCategory && currentAvailability === 'all') {
+          const totalAvailable = books.reduce((acc, b) => acc + (b.availableStock || 0), 0);
+          availCopiesEl.textContent = String(totalAvailable);
+        }
+
+        skeletonEl?.classList.add('hidden');
+
+        if (counterEl) {
+          counterEl.innerHTML = `REGISTROS ENCONTRADOS: <strong class="text-[#000000] font-bold">${books.length}</strong>`;
+        }
+
+        if (books.length === 0) {
+          emptyEl?.classList.remove('hidden');
+          return;
+        }
+
+        const wishlistSet = new Set(getStoredWishlistIds());
+        const activeLoanSet = new Set(getStoredActiveLoanBookIds());
+
+        if (gridEl) {
+          gridEl.innerHTML = books
+            .map((book) => renderBookCard(book, wishlistSet, activeLoanSet))
+            .join('');
+          gridEl.classList.remove('hidden');
+          gridEl.classList.add('grid');
+          attachCardListeners();
+        }
+      } catch {
+        skeletonEl?.classList.add('hidden');
+        if (counterEl) {
+          counterEl.textContent = 'No se pudo conectar con el servicio de catálogo.';
+        }
+      }
+    }
+
+    function attachCardListeners() {
+      document.querySelectorAll('.btn-request-loan').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const user = getStoredUser();
+          if (!user) {
+            showToast({
+              type: 'info',
+              title: 'Identificación requerida',
+              message: 'Inicia sesión para solicitar un préstamo.',
+            });
+            setTimeout(() => {
+              window.location.href = '/login';
+            }, 800);
+            return;
+          }
+
+          const button = btn as HTMLButtonElement;
+          const bookId = button.dataset.loanBookId;
+          if (!bookId) return;
+
+          const originalText = button.innerHTML;
+          button.disabled = true;
+          button.innerHTML = `<span>Procesando...</span>`;
+
+          try {
+            const res = await LoansAPI.requestLoan(bookId);
+            showToast({
+              type: 'success',
+              title: 'Solicitud registrada',
+              message: res.message,
+            });
+            await AuthAPI.fetchMe(true);
+            await loadBooks();
+          } catch {
+            button.disabled = false;
+            button.innerHTML = originalText;
+          }
+        });
+      });
+
+      document.querySelectorAll('.btn-toggle-wishlist').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const user = getStoredUser();
+          if (!user) {
+            showToast({
+              type: 'info',
+              title: 'Identificación requerida',
+              message: 'Inicia sesión para guardar obras en tu lista de seguimiento.',
+            });
+            setTimeout(() => {
+              window.location.href = '/login';
+            }, 800);
+            return;
+          }
+
+          const button = btn as HTMLButtonElement;
+          const bookId = button.dataset.wishlistBookId;
+          if (!bookId) return;
+
+          button.disabled = true;
+          try {
+            const res = await WishlistAPI.toggle(bookId);
+            showToast({
+              type: 'success',
+              title: res.inWishlist ? 'Guardado en Lista de Deseos' : 'Removido de Lista de Deseos',
+              message: res.message,
+            });
+            await loadBooks();
+          } finally {
+            button.disabled = false;
+          }
+        });
+      });
+    }
+
+    let debounceTimer: ReturnType<typeof setTimeout>;
+    searchInput?.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        currentSearch = searchInput.value.trim();
+        updateFilterUI();
+        loadBooks();
+      }, 280);
+    });
+
+    document.getElementById('btn-search')?.addEventListener('click', () => {
+      currentSearch = searchInput?.value.trim() || '';
+      updateFilterUI();
+      loadBooks();
+    });
+
+    document.querySelectorAll('.avail-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentAvailability = ((btn as HTMLElement).dataset.availability || 'all') as
+          | 'all'
+          | 'available'
+          | 'out_of_stock';
+        updateFilterUI();
+        loadBooks();
+      });
+    });
+
+    sortSelect?.addEventListener('change', () => {
+      currentSortBy = (sortSelect.value || 'recent') as 'recent' | 'rating' | 'popular' | 'title';
+      updateFilterUI();
+      loadBooks();
+    });
+
+    const resetAllFilters = () => {
+      currentSearch = '';
+      currentCategory = '';
+      currentAvailability = 'all';
+      currentSortBy = 'recent';
+      if (searchInput) searchInput.value = '';
+      if (sortSelect) sortSelect.value = 'recent';
+      updateFilterUI();
+      loadBooks();
+    };
+
+    clearBtn?.addEventListener('click', resetAllFilters);
+    document.getElementById('btn-reset-empty')?.addEventListener('click', resetAllFilters);
+
+    loadBooks();
+  </script>
+</MainLayout>

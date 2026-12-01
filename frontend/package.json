@@ -1,0 +1,22 @@
+{
+  "name": "libreria-universitaria-frontend",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node ./node_modules/astro/astro.js dev",
+    "start": "node ./node_modules/astro/astro.js dev",
+    "build": "astro build",
+    "preview": "node ./node_modules/astro/astro.js preview"
+  },
+  "dependencies": {
+    "astro": "^6.4.8",
+    "axios": "^1.20.0",
+    "lucide-astro": "^0.556.0",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "@tailwindcss/postcss": "^4.3.3"
+  }
+}

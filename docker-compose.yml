@@ -1,0 +1,84 @@
+services:
+  # ==========================================================================
+  # 1. BASE DE DATOS POSTGRESQL (Imagen ultraligera postgres:17-alpine)
+  # ==========================================================================
+  postgres:
+    image: postgres:17-alpine
+    container_name: libreria-universitaria-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-libreria_universitaria}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-libreria_universitaria}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - libreria-net
+
+  # ==========================================================================
+  # 2. BACKEND API (Express 5 + Drizzle ORM + Better Auth + Zod en node:22-alpine)
+  # ==========================================================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: libreria-universitaria-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${BACKEND_INTERNAL_PORT:-4000}
+      USE_PGLITE: ${USE_PGLITE:-false}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-libreria_universitaria}}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-libreria-universitaria-super-secret-key-2026-secure-auth-token-998877}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:4000}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4321}
+    ports:
+      - "${BACKEND_PORT:-4000}:4000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - libreria-net
+
+  # ==========================================================================
+  # 3. FRONTEND WEB (Astro compilado servido por nginx:1.27-alpine + Proxy /api)
+  # ==========================================================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        PUBLIC_API_URL: ${PUBLIC_API_URL:-/api}
+    container_name: libreria-universitaria-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-4321}:4321"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4321/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - libreria-net
+
+volumes:
+  postgres_data:
+
+networks:
+  libreria-net:
+    driver: bridge

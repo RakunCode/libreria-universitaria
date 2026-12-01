@@ -1,0 +1,137 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+---
+
+<MainLayout
+  title="Acceso al Sistema - Biblioteca Universidad de Las Tunas"
+  activeNav="auth"
+>
+  <section class="py-12 sm:py-16 lg:py-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <!-- Columna Editorial Izquierda -->
+        <div class="lg:col-span-5 space-y-6 lg:pt-2 min-w-0">
+          <div class="border-l-4 border-[#fa6400] pl-4">
+            <p class="font-fort text-xs uppercase tracking-wider text-[#fa6400] font-bold">
+              Servicio de Circulación
+            </p>
+            <h1 class="font-fort text-3xl sm:text-4xl font-black text-[#000000] tracking-tight mt-1.5 leading-tight">
+              Identificación de Lector
+            </h1>
+          </div>
+
+          <p class="font-shift text-xl text-[#333333] leading-snug">
+            Accede a tu expediente bibliográfico y gestiona tus lecturas en curso.
+          </p>
+
+          <p class="font-fort-book text-sm text-[#808080] leading-relaxed">
+            Accede con tu cuenta registrada para consultar tu expediente de préstamos, gestionar prórrogas en línea, administrar tu lista de seguimiento o publicar reseñas bibliográficas.
+          </p>
+
+          <div class="bg-[#f6f6f6] border border-[#e5e5e5] rounded-md p-5 space-y-2 text-xs font-fort-book text-[#333333]">
+            <p class="font-fort text-xs text-[#000000] font-bold uppercase tracking-tight">Condiciones de Servicio</p>
+            <p>- Hasta 3 ejemplares simultáneos por lector.</p>
+            <p>- 1 renovación permitida antes del vencimiento.</p>
+            <p>- Actualización de datos disponible en Mi Perfil.</p>
+          </div>
+        </div>
+
+        <!-- Formulario de Inicio de Sesión -->
+        <div class="lg:col-span-7 archival-panel p-6 sm:p-9 min-w-0">
+          <div class="border-b border-[#e5e5e5] pb-4 mb-6 flex items-center justify-between gap-2">
+            <h2 class="font-fort text-2xl font-black text-[#000000] tracking-tight">
+              Credenciales de Acceso
+            </h2>
+            <span class="font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 rounded bg-[#f6f6f6] text-[#808080] shrink-0">
+              ULT - 2026
+            </span>
+          </div>
+
+          <form id="login-form" class="space-y-5">
+            <div class="space-y-1.5">
+              <label for="email" class="block font-fort text-xs uppercase tracking-tight text-[#000000] font-bold">
+                Correo Electrónico
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                placeholder="correo@ejemplo.cu"
+                class="w-full prh-input px-3.5 py-3 text-sm text-[#333333] placeholder-[#808080]"
+              />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="password" class="block font-fort text-xs uppercase tracking-tight text-[#000000] font-bold">
+                Contraseña
+              </label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                placeholder="Ingresa tu contraseña"
+                class="w-full prh-input px-3.5 py-3 text-sm text-[#333333] placeholder-[#808080]"
+              />
+            </div>
+
+            <button
+              id="btn-login-submit"
+              type="submit"
+              class="w-full py-3.5 px-6 btn-editorial-primary font-fort text-xs uppercase tracking-tight font-bold cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>Entrar al Sistema Bibliotecario</span>
+            </button>
+          </form>
+
+          <div class="mt-6 pt-5 border-t border-[#e5e5e5] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#808080]">
+            <span>¿Aún no posees expediente de lector?</span>
+            <a href="/registro" class="font-fort uppercase tracking-tight font-bold text-[#fa6400] hover:underline">
+              Registrar nueva cuenta
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { AuthAPI, showToast } from '../lib/api';
+
+    const form = document.getElementById('login-form') as HTMLFormElement | null;
+    const emailInput = document.getElementById('email') as HTMLInputElement | null;
+    const passInput = document.getElementById('password') as HTMLInputElement | null;
+    const submitBtn = document.getElementById('btn-login-submit') as HTMLButtonElement | null;
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!emailInput || !passInput || !submitBtn) return;
+
+      const email = emailInput.value.trim();
+      const password = passInput.value;
+
+      const originalHtml = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span>Verificando credenciales...</span>`;
+
+      try {
+        const { user } = await AuthAPI.login(email, password);
+        showToast({
+          type: user.isSanctioned ? 'warning' : 'success',
+          title: `Sesión iniciada - ${user.name}`,
+          message: user.isSanctioned
+            ? 'Atención: Tu cuenta presenta una restricción activa por préstamo vencido.'
+            : `Acceso concedido como ${user.role === 'admin' ? 'Administrador' : 'Estudiante'}.`,
+        });
+
+        setTimeout(() => {
+          window.location.href = user.role === 'admin' ? '/admin' : '/';
+        }, 550);
+      } catch {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHtml;
+      }
+    });
+  </script>
+</MainLayout>
